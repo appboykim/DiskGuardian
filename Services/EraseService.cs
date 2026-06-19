@@ -12,11 +12,13 @@ namespace DiskGuardian.Services
     {
         private readonly string _scratchPath;
         private readonly AuditLogService _auditLogService;
+        private readonly CertificateService _certificateService;
 
         public EraseService()
         {
             _scratchPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "scratch", "erase");
             _auditLogService = new AuditLogService();
+            _certificateService = new CertificateService();
         }
 
         public bool IsSystemDisk(DiskInfo disk)
@@ -177,11 +179,12 @@ namespace DiskGuardian.Services
                     EtaText = "00:00",
                     ElapsedTimeText = $"{totalElapsed.Minutes:D2}:{totalElapsed.Seconds:D2}"
                 });
+                var certificate = _certificateService.CreateForErase(disk, method);
                 _auditLogService.Append(
                     "INFO",
                     "SECURE ERASE",
                     "0x3002",
-                    $"Secure erase completed. Disk={disk.Index}, Model={disk.Model}, Method={method}, ExitCode={process.ExitCode}.");
+                    $"Secure erase completed. Disk={disk.Index}, Model={disk.Model}, Method={method}, ExitCode={process.ExitCode}, Certificate={certificate.CertificateId}.");
             }
             catch (OperationCanceledException)
             {

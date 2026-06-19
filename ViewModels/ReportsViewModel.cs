@@ -2,27 +2,17 @@ using System;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
+using DiskGuardian.Models;
 using DiskGuardian.MVVM;
+using DiskGuardian.Services;
 
 namespace DiskGuardian.ViewModels
 {
-    public class WipeCertificate
-    {
-        public string CertificateId { get; set; }
-        public DateTime SanitizedDate { get; set; }
-        public string DriveModel { get; set; }
-        public string DriveSerial { get; set; }
-        public string CapacityText { get; set; }
-        public string EraseMethod { get; set; }
-        public string OperatorName { get; set; }
-        public string VerificationStatus { get; set; } // e.g. "100% VERIFIED"
-        public string SignatureKey { get; set; } // Digital signature token
-    }
-
     public class ReportsViewModel : ViewModelBase
     {
-        private ObservableCollection<WipeCertificate> _certificates;
-        private WipeCertificate _selectedCertificate;
+        private readonly CertificateService _certificateService;
+        private ObservableCollection<WipeCertificate> _certificates = new();
+        private WipeCertificate? _selectedCertificate;
 
         public ObservableCollection<WipeCertificate> Certificates
         {
@@ -30,7 +20,7 @@ namespace DiskGuardian.ViewModels
             set { _certificates = value; OnPropertyChanged(); }
         }
 
-        public WipeCertificate SelectedCertificate
+        public WipeCertificate? SelectedCertificate
         {
             get => _selectedCertificate;
             set { _selectedCertificate = value; OnPropertyChanged(); }
@@ -41,27 +31,48 @@ namespace DiskGuardian.ViewModels
 
         public ReportsViewModel()
         {
+            _certificateService = new CertificateService();
             LoadCertificates();
-            ExportPdfCommand = new RelayCommand(o => ExportPdf());
-            ExportJsonDatasetCommand = new RelayCommand(o => ExportJsonDataset());
+            ExportPdfCommand = new RelayCommand(_ => ExportCertificate(), _ => SelectedCertificate != null);
+            ExportJsonDatasetCommand = new RelayCommand(_ => ExportJsonDataset());
         }
 
         private void LoadCertificates()
         {
-            Certificates = new ObservableCollection<WipeCertificate>();
+            Certificates = new ObservableCollection<WipeCertificate>(_certificateService.ReadAll());
+            SelectedCertificate = Certificates.Count > 0 ? Certificates[0] : null;
+            CommandManager.InvalidateRequerySuggested();
         }
 
-        private void ExportPdf()
+        private void ExportCertificate()
         {
-            if (SelectedCertificate == null) return;
-            MessageBox.Show($"Certificate {SelectedCertificate.CertificateId} has been successfully compiled and saved as PDF under:\nC:\\DiskGuardian_Reports\\{SelectedCertificate.CertificateId}.pdf", 
-                "Export PDF Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            if (SelectedCertificate == null)
+            {
+                return;
+            }
+
+            try
+            {
+                string path = _certificateService.ExportHtml(SelectedCertificate);
+                MessageBox.Show($"Certificate exported successfully:\n{path}", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Certificate export failed: {ex.Message}", "Export Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void ExportJsonDataset()
         {
-            MessageBox.Show("The full sanitization history dataset has been exported to:\nC:\\DiskGuardian_Reports\\sanitization_dataset.json", 
-                "Export Dataset Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            try
+            {
+                string path = _certificateService.ExportDataset();
+                MessageBox.Show($"Sanitization dataset exported successfully:\n{path}", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Dataset export failed: {ex.Message}", "Export Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }

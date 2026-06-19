@@ -222,7 +222,7 @@
 
                     <TextBlock Grid.Column="0" Text="This certificate guarantees 100% zero/pattern write verification across all address ranges." FontSize="10" Foreground="{StaticResource TextBrushSecondary}" VerticalAlignment="Center"/>
                     
-                    <Button Grid.Column="1" Style="{StaticResource BtnPrimary}" Content="EXPORT PDF CERTIFICATE" Height="36" Width="200"
+                    <Button Grid.Column="1" Style="{StaticResource BtnPrimary}" Content="EXPORT HTML CERTIFICATE" Height="36" Width="210"
                             Command="{Binding ExportPdfCommand}"/>
                 </Grid>
             </Grid>
