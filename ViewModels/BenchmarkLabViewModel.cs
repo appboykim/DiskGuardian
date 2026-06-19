@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -13,8 +15,9 @@ namespace DiskGuardian.ViewModels
     public class BenchmarkLabViewModel : ViewModelBase
     {
         private readonly DiskService _diskService;
-        private ObservableCollection<DiskInfo> _disks;
-        private DiskInfo _selectedDisk;
+        private readonly AuditLogService _auditLogService;
+        private ObservableCollection<DiskInfo> _disks = new();
+        private DiskInfo? _selectedDisk;
         
         private bool _isTesting;
         private string _testStatusText = "Ready to start benchmark";
@@ -60,7 +63,7 @@ namespace DiskGuardian.ViewModels
         }
 
         private ObservableCollection<BenchmarkResult> _history;
-        private CancellationTokenSource _cts;
+        private CancellationTokenSource? _cts;
 
         public ObservableCollection<DiskInfo> Disks
         {
@@ -68,10 +71,19 @@ namespace DiskGuardian.ViewModels
             set { _disks = value; OnPropertyChanged(); }
         }
 
-        public DiskInfo SelectedDisk
+        public DiskInfo? SelectedDisk
         {
             get => _selectedDisk;
-            set { _selectedDisk = value; OnPropertyChanged(); }
+            set
+            {
+                _selectedDisk = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SeqReadPercent));
+                OnPropertyChanged(nameof(SeqWritePercent));
+                OnPropertyChanged(nameof(RanReadPercent));
+                OnPropertyChanged(nameof(RanWritePercent));
+                CommandManager.InvalidateRequerySuggested();
+            }
         }
 
         public bool IsTesting
@@ -82,6 +94,7 @@ namespace DiskGuardian.ViewModels
                 _isTesting = value; 
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsNotTesting));
+                CommandManager.InvalidateRequerySuggested();
             }
         }
 
@@ -165,14 +178,12 @@ namespace DiskGuardian.ViewModels
         public BenchmarkLabViewModel()
         {
             _diskService = new DiskService();
-            History = new ObservableCollection<BenchmarkResult>
-            {
-                // Initial Sample Log
-                new BenchmarkResult { DateText = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd HH:mm"), DiskModel = "Samsung SSD 990 PRO 2TB", SeqRead = "7,104 MB/s", SeqWrite = "6,812 MB/s", RanRead = "812 MB/s", RanWrite = "642 MB/s" }
-            };
+            _auditLogService = new AuditLogService();
+            _history = new ObservableCollection<BenchmarkResult>();
+            History = _history;
             LoadDisks();
 
-            StartBenchmarkCommand = new RelayCommand(o => StartBenchmark(), o => !IsTesting && SelectedDisk != null);
+            StartBenchmarkCommand = new RelayCommand(o => _ = StartBenchmarkAsync(), o => !IsTesting && SelectedDisk != null);
             CancelBenchmarkCommand = new RelayCommand(o => CancelBenchmark(), o => IsTesting);
         }
 
@@ -186,9 +197,17 @@ namespace DiskGuardian.ViewModels
             }
         }
 
-        private async void StartBenchmark()
+        private async Task StartBenchmarkAsync()
         {
             if (SelectedDisk == null) return;
+
+            if (!TryCreateBenchmarkTarget(SelectedDisk, out string driveLetter, out string testFilePath, out string validationError))
+            {
+                TestStatusText = validationError;
+                _auditLogService.Append("WARNING", "BENCHMARK", "0x7002",
+                    $"Benchmark blocked for disk {SelectedDisk.Index} ({SelectedDisk.Model}). Reason={validationError}");
+                return;
+            }
 
             IsTesting = true;
             OverallProgress = 0;
@@ -200,79 +219,123 @@ namespace DiskGuardian.ViewModels
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
 
-            // Determine target speeds based on disk type
-            double targetSeqRead = 550;
-            double targetSeqWrite = 500;
-            double targetRanRead = 95;
-            double targetRanWrite = 85;
-
-            if (SelectedDisk.Type == "NVMe")
-            {
-                targetSeqRead = 7000;
-                targetSeqWrite = 6400;
-                targetRanRead = 850;
-                targetRanWrite = 680;
-            }
-            else if (SelectedDisk.Type == "HDD")
-            {
-                targetSeqRead = 185;
-                targetSeqWrite = 175;
-                targetRanRead = 2.1;
-                targetRanWrite = 1.8;
-            }
-
             try
             {
+                _auditLogService.Append("INFO", "BENCHMARK", "0x7000",
+                    $"Benchmark started on disk {SelectedDisk.Index} ({SelectedDisk.Model}) at {driveLetter}:.");
+
                 var rand = new Random();
 
-                // 1. Seq Read Test
-                TestStatusText = "Measuring Sequential Read Speed...";
-                for (int p = 0; p <= 25; p++)
-                {
-                    token.ThrowIfCancellationRequested();
-                    // Generate fluctuating dynamic speed
-                    SeqReadSpeed = Math.Round(targetSeqRead * (0.85 + rand.NextDouble() * 0.18), 1);
-                    OverallProgress = p;
-                    await Task.Delay(100, token);
-                }
-                SeqReadSpeed = Math.Round(targetSeqRead * (0.97 + rand.NextDouble() * 0.03), 1); // Lock final value
+                // Prepare 4MB dummy block data for Sequential I/O
+                byte[] dummyData = new byte[4 * 1024 * 1024]; 
+                rand.NextBytes(dummyData);
 
-                // 2. Seq Write Test
-                TestStatusText = "Measuring Sequential Write Speed...";
-                for (int p = 25; p <= 50; p++)
-                {
-                    token.ThrowIfCancellationRequested();
-                    SeqWriteSpeed = Math.Round(targetSeqWrite * (0.82 + rand.NextDouble() * 0.20), 1);
-                    OverallProgress = p;
-                    await Task.Delay(100, token);
-                }
-                SeqWriteSpeed = Math.Round(targetSeqWrite * (0.96 + rand.NextDouble() * 0.04), 1);
+                // 1. Sequential Write Test
+                TestStatusText = $"Measuring Sequential Write Speed on {driveLetter}:...";
+                long seqWriteTotal = 64 * 1024 * 1024; // 64 MB Test File size
+                long written = 0;
 
-                // 3. Ran Read Test
-                TestStatusText = "Measuring Random 4K Read Speed...";
-                for (int p = 50; p <= 75; p++)
+                var stopwatch = Stopwatch.StartNew();
+                using (var fs = new FileStream(testFilePath, FileMode.Create, FileAccess.Write, FileShare.None, 4 * 1024 * 1024, FileOptions.WriteThrough | FileOptions.Asynchronous))
                 {
-                    token.ThrowIfCancellationRequested();
-                    RanReadSpeed = Math.Round(targetRanRead * (0.80 + rand.NextDouble() * 0.25), 2);
-                    OverallProgress = p;
-                    await Task.Delay(100, token);
-                }
-                RanReadSpeed = Math.Round(targetRanRead * (0.95 + rand.NextDouble() * 0.05), 2);
+                    while (written < seqWriteTotal)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        int bytesToWrite = (int)Math.Min(dummyData.Length, seqWriteTotal - written);
+                        await fs.WriteAsync(dummyData.AsMemory(0, bytesToWrite), token);
+                        written += bytesToWrite;
 
-                // 4. Ran Write Test
+                        double elapsedSec = stopwatch.Elapsed.TotalSeconds;
+                        SeqWriteSpeed = Math.Round(elapsedSec > 0 ? (written / 1024.0 / 1024.0) / elapsedSec : 0, 1);
+                        OverallProgress = (int)((written / (double)seqWriteTotal) * 25);
+
+                        await Task.Delay(50, token); // Prevent rendering flickers
+                    }
+                }
+                stopwatch.Stop();
+                SeqWriteSpeed = Math.Round((seqWriteTotal / 1024.0 / 1024.0) / stopwatch.Elapsed.TotalSeconds, 1);
+
+                // 2. Sequential Read Test
+                TestStatusText = $"Measuring Sequential Read Speed on {driveLetter}:...";
+                long read = 0;
+                stopwatch.Restart();
+                using (var fs = new FileStream(testFilePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4 * 1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+                {
+                    byte[] readBuffer = new byte[4 * 1024 * 1024];
+                    while (read < seqWriteTotal)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        int bytesToRead = (int)Math.Min(readBuffer.Length, seqWriteTotal - read);
+                        int bytesRead = await fs.ReadAsync(readBuffer.AsMemory(0, bytesToRead), token);
+                        if (bytesRead <= 0) break;
+                        read += bytesRead;
+
+                        double elapsedSec = stopwatch.Elapsed.TotalSeconds;
+                        SeqReadSpeed = Math.Round(elapsedSec > 0 ? (read / 1024.0 / 1024.0) / elapsedSec : 0, 1);
+                        OverallProgress = 25 + (int)((read / (double)seqWriteTotal) * 25);
+
+                        await Task.Delay(50, token);
+                    }
+                }
+                stopwatch.Stop();
+                SeqReadSpeed = Math.Round((seqWriteTotal / 1024.0 / 1024.0) / stopwatch.Elapsed.TotalSeconds, 1);
+
+                // 3. Random 4K Write Test
                 TestStatusText = "Measuring Random 4K Write Speed...";
-                for (int p = 75; p <= 100; p++)
+                byte[] randomBuffer = new byte[4096]; // 4 KB Block
+                rand.NextBytes(randomBuffer);
+                int randomWritesCount = 500; 
+                long totalRanWriteBytes = randomWritesCount * 4096;
+
+                stopwatch.Restart();
+                using (var fs = new FileStream(testFilePath, FileMode.Open, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough | FileOptions.RandomAccess | FileOptions.Asynchronous))
                 {
-                    token.ThrowIfCancellationRequested();
-                    RanWriteSpeed = Math.Round(targetRanWrite * (0.78 + rand.NextDouble() * 0.26), 2);
-                    OverallProgress = p;
-                    await Task.Delay(100, token);
+                    for (int i = 0; i < randomWritesCount; i++)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        long offset = (long)(rand.NextDouble() * (seqWriteTotal - 4096));
+                        fs.Seek(offset, SeekOrigin.Begin);
+                        await fs.WriteAsync(randomBuffer.AsMemory(0, randomBuffer.Length), token);
+
+                        double elapsedSec = stopwatch.Elapsed.TotalSeconds;
+                        RanWriteSpeed = Math.Round(elapsedSec > 0 ? ((i + 1) * 4096 / 1024.0 / 1024.0) / elapsedSec : 0, 2);
+                        OverallProgress = 50 + (int)((i / (double)randomWritesCount) * 25);
+
+                        if (i % 25 == 0) await Task.Delay(20, token);
+                    }
                 }
-                RanWriteSpeed = Math.Round(targetRanWrite * (0.94 + rand.NextDouble() * 0.06), 2);
+                stopwatch.Stop();
+                RanWriteSpeed = Math.Round((totalRanWriteBytes / 1024.0 / 1024.0) / stopwatch.Elapsed.TotalSeconds, 2);
+
+                // 4. Random 4K Read Test
+                TestStatusText = "Measuring Random 4K Read Speed...";
+                stopwatch.Restart();
+                using (var fs = new FileStream(testFilePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.RandomAccess | FileOptions.Asynchronous))
+                {
+                    for (int i = 0; i < randomWritesCount; i++)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        long offset = (long)(rand.NextDouble() * (seqWriteTotal - 4096));
+                        fs.Seek(offset, SeekOrigin.Begin);
+                        int bytesRead = await fs.ReadAsync(randomBuffer.AsMemory(0, randomBuffer.Length), token);
+                        if (bytesRead != randomBuffer.Length)
+                        {
+                            throw new IOException("Unable to complete a 4K random read from the benchmark file.");
+                        }
+
+                        double elapsedSec = stopwatch.Elapsed.TotalSeconds;
+                        RanReadSpeed = Math.Round(elapsedSec > 0 ? ((i + 1) * 4096 / 1024.0 / 1024.0) / elapsedSec : 0, 2);
+                        OverallProgress = 75 + (int)((i / (double)randomWritesCount) * 25);
+
+                        if (i % 25 == 0) await Task.Delay(20, token);
+                    }
+                }
+                stopwatch.Stop();
+                RanReadSpeed = Math.Round((totalRanWriteBytes / 1024.0 / 1024.0) / stopwatch.Elapsed.TotalSeconds, 2);
 
                 TestStatusText = "Benchmark Completed Successfully.";
                 
-                // Add to history
+                // Record history
                 History.Insert(0, new BenchmarkResult
                 {
                     DateText = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
@@ -282,6 +345,9 @@ namespace DiskGuardian.ViewModels
                     RanRead = $"{RanReadSpeed:N2} MB/s",
                     RanWrite = $"{RanWriteSpeed:N2} MB/s"
                 });
+
+                _auditLogService.Append("INFO", "BENCHMARK", "0x7001",
+                    $"Benchmark completed on disk {SelectedDisk.Index} ({SelectedDisk.Model}) at {driveLetter}:. SeqRead={SeqReadSpeed:N1} MB/s, SeqWrite={SeqWriteSpeed:N1} MB/s, RanRead={RanReadSpeed:N2} MB/s, RanWrite={RanWriteSpeed:N2} MB/s.");
             }
             catch (OperationCanceledException)
             {
@@ -291,16 +357,105 @@ namespace DiskGuardian.ViewModels
                 SeqWriteSpeed = 0;
                 RanReadSpeed = 0;
                 RanWriteSpeed = 0;
+                _auditLogService.Append("WARNING", "BENCHMARK", "0x7003",
+                    $"Benchmark canceled on disk {SelectedDisk.Index} ({SelectedDisk.Model}).");
             }
             catch (Exception ex)
             {
                 TestStatusText = $"Error: {ex.Message}";
+                _auditLogService.Append("ERROR", "BENCHMARK", "0x7004",
+                    $"Benchmark failed on disk {SelectedDisk.Index} ({SelectedDisk.Model}). Error={ex.Message}");
             }
             finally
             {
+                // Force file removal safeguard
+                try
+                {
+                    if (File.Exists(testFilePath))
+                    {
+                        File.Delete(testFilePath);
+                    }
+                }
+                catch {}
+
                 IsTesting = false;
                 _cts = null;
             }
+        }
+
+        private static bool TryCreateBenchmarkTarget(DiskInfo disk, out string driveLetter, out string testFilePath, out string error)
+        {
+            driveLetter = string.Empty;
+            testFilePath = string.Empty;
+            error = string.Empty;
+
+            if (!disk.IsRealDevice)
+            {
+                error = "Benchmark requires a real detected disk.";
+                return false;
+            }
+
+            foreach (var partition in disk.Partitions)
+            {
+                string candidate = NormalizeDriveLetter(partition.Name);
+                if (string.IsNullOrWhiteSpace(candidate))
+                {
+                    continue;
+                }
+
+                string rootPath = $"{candidate}:\\";
+                if (!Directory.Exists(rootPath))
+                {
+                    continue;
+                }
+
+                string benchmarkDirectory = Path.Combine(rootPath, "DiskGuardianBenchmark");
+                string probePath = Path.Combine(benchmarkDirectory, $".probe_{Guid.NewGuid():N}.tmp");
+
+                try
+                {
+                    Directory.CreateDirectory(benchmarkDirectory);
+                    File.WriteAllBytes(probePath, Array.Empty<byte>());
+                    File.Delete(probePath);
+
+                    driveLetter = candidate;
+                    testFilePath = Path.Combine(benchmarkDirectory, $"dg_benchmark_{Guid.NewGuid():N}.dat");
+                    return true;
+                }
+                catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException)
+                {
+                    try
+                    {
+                        if (File.Exists(probePath))
+                        {
+                            File.Delete(probePath);
+                        }
+                    }
+                    catch
+                    {
+                    }
+                }
+            }
+
+            error = "Benchmark requires a writable mounted volume on the selected disk.";
+            return false;
+        }
+
+        private static string NormalizeDriveLetter(string partitionName)
+        {
+            if (string.IsNullOrWhiteSpace(partitionName))
+            {
+                return string.Empty;
+            }
+
+            int colonIndex = partitionName.IndexOf(':', StringComparison.Ordinal);
+            if (colonIndex <= 0)
+            {
+                return string.Empty;
+            }
+
+            char letter = char.ToUpperInvariant(partitionName[colonIndex - 1]);
+            return letter is >= 'A' and <= 'Z' ? letter.ToString() : string.Empty;
         }
 
         private void CancelBenchmark()
