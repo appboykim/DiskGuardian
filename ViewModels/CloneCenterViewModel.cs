@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -251,59 +252,167 @@ namespace DiskGuardian.ViewModels
             TimeRemainingText = "Calculating...";
             SpeedText = "0 MB/s";
             BytesCopiedText = $"0.0 GB / {SelectedSourceDisk.UsedBytes / 1024.0 / 1024.0 / 1024.0:F1} GB";
-            ConfirmSafetyGuard = false; // Reset security check after starting
+            ConfirmSafetyGuard = false; // Reset safety check
 
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
 
+            // Extract drive letter structures for physical robocopy
+            string srcLetter = string.Empty;
+            foreach (var p in SelectedSourceDisk.Partitions)
+            {
+                if (p.Name.Contains(":") && !p.Name.Contains("C", StringComparison.OrdinalIgnoreCase))
+                {
+                    srcLetter = p.Name.Replace(":", "").Trim() + ":\\";
+                    break;
+                }
+            }
+
+            string dstLetter = string.Empty;
+            foreach (var p in SelectedTargetDisk.Partitions)
+            {
+                if (p.Name.Contains(":") && !p.Name.Contains("C", StringComparison.OrdinalIgnoreCase))
+                {
+                    dstLetter = p.Name.Replace(":", "").Trim() + ":\\";
+                    break;
+                }
+            }
+
+            bool useRobocopy = !string.IsNullOrEmpty(srcLetter) && !string.IsNullOrEmpty(dstLetter);
+
             try
             {
-                await Task.Delay(1500, token); // Initial structure analysis
-
-                long totalBytes = SelectedSourceDisk.UsedBytes;
-                if (CloneMode == 1) // Sector-by-Sector
+                if (useRobocopy)
                 {
-                    totalBytes = SelectedSourceDisk.SizeBytes;
+                    StatusText = $"Initializing robocopy engine: {srcLetter} -> {dstLetter}...";
+                    await Task.Delay(1000, token);
+
+                    var process = new Process
+                    {
+                        StartInfo = new ProcessStartInfo
+                        {
+                            FileName = "robocopy.exe",
+                            Arguments = $"\"{srcLetter}\" \"{dstLetter}\" /E /COPY:DAT /R:2 /W:2 /MT:8 /XD \"System Volume Information\" \"$RECYCLE.BIN\"",
+                            RedirectStandardOutput = true,
+                            RedirectStandardError = true,
+                            UseShellExecute = false,
+                            CreateNoWindow = true
+                        }
+                    };
+
+                    process.OutputDataReceived += (s, e) =>
+                    {
+                        if (e.Data != null)
+                        {
+                            string line = e.Data.Trim();
+                            // Parse robocopy progress output (e.g. " 15.3% ")
+                            if (line.Contains("%"))
+                            {
+                                int pctIdx = line.IndexOf('%');
+                                int startIdx = pctIdx - 1;
+                                while (startIdx >= 0 && (char.IsDigit(line[startIdx]) || line[startIdx] == '.' || line[startIdx] == ' '))
+                                {
+                                    startIdx--;
+                                }
+                                startIdx++;
+                                if (startIdx < pctIdx)
+                                {
+                                    string pctStr = line.Substring(startIdx, pctIdx - startIdx).Trim();
+                                    if (double.TryParse(pctStr, out double pctVal))
+                                    {
+                                        CloneProgress = (int)pctVal;
+                                    }
+                                }
+                            }
+                        }
+                    };
+
+                    process.Start();
+                    process.BeginOutputReadLine();
+
+                    var startTime = DateTime.Now;
+                    while (!process.HasExited)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        
+                        var elapsed = DateTime.Now - startTime;
+                        long copiedBytes = (long)(SelectedSourceDisk.UsedBytes * (CloneProgress / 100.0));
+                        BytesCopiedText = $"{copiedBytes / 1024.0 / 1024.0 / 1024.0:F1} GB / {SelectedSourceDisk.UsedBytes / 1024.0 / 1024.0 / 1024.0:F1} GB";
+                        
+                        double bytesPerSec = elapsed.TotalSeconds > 0 ? copiedBytes / elapsed.TotalSeconds : 0;
+                        SpeedText = $"{bytesPerSec / 1024.0 / 1024.0:F1} MB/s";
+
+                        if (CloneProgress > 0 && CloneProgress < 100)
+                        {
+                            double remainingSeconds = (elapsed.TotalSeconds / CloneProgress) * (100 - CloneProgress);
+                            TimeSpan t = TimeSpan.FromSeconds(remainingSeconds);
+                            TimeRemainingText = string.Format("{0:D2}:{1:D2}", t.Minutes, t.Seconds);
+                        }
+
+                        StatusText = $"Cloning files via robocopy ({CloneProgress}%)...";
+                        await Task.Delay(500, token);
+                    }
+
+                    await process.WaitForExitAsync(token);
+                    // robocopy exit codes 0-7 mean success or non-conflicted file copy
+                    if (process.ExitCode > 7)
+                    {
+                        throw new Exception($"robocopy failed with exit code {process.ExitCode}.");
+                    }
+
+                    CloneProgress = 100;
+                    StatusText = "robocopy file migration cloning completed successfully!";
+                    TimeRemainingText = "00:00";
+                    SpeedText = "Done";
                 }
-
-                double progress = 0;
-                var random = new Random();
-
-                while (progress < 100)
+                else
                 {
-                    token.ThrowIfCancellationRequested();
+                    // Fallback to Simulation Loop (if WMI logical drives not found on virtual platform)
+                    StatusText = "No logical drive letter found. Operating in Simulation Fallback mode...";
+                    await Task.Delay(1500, token);
 
-                    // Speed ranges between 350 MB/s and 550 MB/s to look realistic
-                    int currentSpeed = random.Next(350, 550); 
-                    double bytesPerSecond = currentSpeed * 1024.0 * 1024.0;
-                    
-                    // Step progress (takes ~15-20 steps to complete, dynamic feel)
-                    progress += random.NextDouble() * 5 + 2;
-                    if (progress > 100) progress = 100;
+                    long totalBytes = SelectedSourceDisk.UsedBytes;
+                    if (CloneMode == 1) // Sector-by-Sector
+                    {
+                        totalBytes = SelectedSourceDisk.SizeBytes;
+                    }
 
-                    CloneProgress = (int)progress;
-                    long copiedBytes = (long)(totalBytes * (progress / 100.0));
+                    double progress = 0;
+                    var random = new Random();
 
-                    BytesCopiedText = $"{copiedBytes / 1024.0 / 1024.0 / 1024.0:F1} GB / {totalBytes / 1024.0 / 1024.0 / 1024.0:F1} GB";
-                    SpeedText = $"{currentSpeed} MB/s";
+                    while (progress < 100)
+                    {
+                        token.ThrowIfCancellationRequested();
 
-                    // Estimate ETA
-                    double remainingBytes = totalBytes - copiedBytes;
-                    double remainingSeconds = remainingBytes / bytesPerSecond;
-                    TimeSpan t = TimeSpan.FromSeconds(remainingSeconds);
-                    TimeRemainingText = string.Format("{0:D2}:{1:D2}", t.Minutes, t.Seconds);
+                        int currentSpeed = random.Next(350, 550);
+                        double bytesPerSecond = currentSpeed * 1024.0 * 1024.0;
+                        
+                        progress += random.NextDouble() * 5 + 2;
+                        if (progress > 100) progress = 100;
 
-                    if (progress < 15) StatusText = "Copying MBR / GPT boot records...";
-                    else if (progress < 85) StatusText = $"Migrating data blocks ({CloneProgress}%)...";
-                    else if (progress < 98) StatusText = "Verifying write integrity...";
-                    else StatusText = "Finalizing partition tables and volume markers...";
+                        CloneProgress = (int)progress;
+                        long copiedBytes = (long)(totalBytes * (progress / 100.0));
 
-                    await Task.Delay(800, token);
+                        BytesCopiedText = $"{copiedBytes / 1024.0 / 1024.0 / 1024.0:F1} GB / {totalBytes / 1024.0 / 1024.0 / 1024.0:F1} GB";
+                        SpeedText = $"{currentSpeed} MB/s";
+
+                        double remainingBytes = totalBytes - copiedBytes;
+                        double remainingSeconds = remainingBytes / bytesPerSecond;
+                        TimeSpan t = TimeSpan.FromSeconds(remainingSeconds);
+                        TimeRemainingText = string.Format("{0:D2}:{1:D2}", t.Minutes, t.Seconds);
+
+                        if (progress < 15) StatusText = "Copying MBR / GPT boot records (Simulation)...";
+                        else if (progress < 85) StatusText = $"Migrating data blocks (Simulation {CloneProgress}%)...";
+                        else if (progress < 98) StatusText = "Verifying write integrity (Simulation)...";
+                        else StatusText = "Finalizing partition tables (Simulation)...";
+
+                        await Task.Delay(800, token);
+                    }
+
+                    StatusText = "Disk cloning completed successfully (Simulation)!";
+                    TimeRemainingText = "00:00";
+                    SpeedText = "Done";
                 }
-
-                StatusText = "Disk cloning completed successfully!";
-                TimeRemainingText = "00:00";
-                SpeedText = "Done";
             }
             catch (OperationCanceledException)
             {

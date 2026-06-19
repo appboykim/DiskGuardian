@@ -1,5 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
@@ -197,22 +199,78 @@ namespace DiskGuardian.ViewModels
             return Math.Max(0.01, pct);
         }
 
+        private async Task<bool> RunDiskpartCommandAsync(string scriptContent)
+        {
+            string scratchPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "scratch", "partition");
+            try
+            {
+                if (!Directory.Exists(scratchPath))
+                {
+                    Directory.CreateDirectory(scratchPath);
+                }
+
+                string scriptPath = Path.Combine(scratchPath, "part_script.txt");
+                await File.WriteAllTextAsync(scriptPath, scriptContent);
+
+                string diskpartPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "diskpart.exe");
+                if (!File.Exists(diskpartPath)) diskpartPath = "diskpart.exe";
+
+                var process = new Process
+                {
+                    StartInfo = new ProcessStartInfo
+                    {
+                        FileName = diskpartPath,
+                        Arguments = $"/s \"{scriptPath}\"",
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    }
+                };
+
+                process.Start();
+                await process.WaitForExitAsync();
+                return process.ExitCode == 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private async void FormatPartition()
         {
             if (SelectedPartition == null || IsSystemPartition) return;
 
             IsFormatting = true;
             FormatProgress = 0;
-            StatusText = $"Formatting Volume {SelectedPartition.Name} ({SelectedPartition.FileSystem})...";
+            StatusText = $"Formatting Volume {SelectedPartition.Name} ({SelectedPartition.FileSystem}) via diskpart...";
 
             try
             {
-                for (int i = 0; i <= 100; i += 10)
+                string driveLetter = SelectedPartition.Name.Replace(":", "").Trim();
+                string fsType = SelectedPartition.FileSystem.ToLower().Contains("fat32") ? "fat32" : "ntfs";
+                string script = $"select volume {driveLetter}\nformat fs={fsType} quick label=\"{SelectedPartition.Label}\"\n";
+
+                var formatTask = RunDiskpartCommandAsync(script);
+                for (int i = 0; i <= 90; i += 15)
                 {
+                    if (formatTask.IsCompleted) break;
                     FormatProgress = i;
-                    await Task.Delay(300);
+                    await Task.Delay(250);
                 }
-                StatusText = $"Volume {SelectedPartition.Name} Formatted Successfully.";
+
+                bool success = await formatTask;
+                if (success)
+                {
+                    FormatProgress = 100;
+                    StatusText = $"Volume {SelectedPartition.Name} Formatted Successfully.";
+                    LoadDisks(); // WMI Reload
+                }
+                else
+                {
+                    throw new Exception("diskpart quick format operation returned failure exit code.");
+                }
             }
             catch (Exception ex)
             {
@@ -235,17 +293,33 @@ namespace DiskGuardian.ViewModels
             {
                 IsFormatting = true;
                 FormatProgress = 0;
-                StatusText = $"Deleting partition volume {SelectedPartition.Name}...";
+                StatusText = $"Deleting partition volume {SelectedPartition.Name} via diskpart...";
 
                 try
                 {
-                    for (int i = 0; i <= 100; i += 20)
+                    string driveLetter = SelectedPartition.Name.Replace(":", "").Trim();
+                    string script = $"select volume {driveLetter}\ndelete volume\n";
+
+                    var deleteTask = RunDiskpartCommandAsync(script);
+                    for (int i = 0; i <= 90; i += 20)
                     {
+                        if (deleteTask.IsCompleted) break;
                         FormatProgress = i;
-                        await Task.Delay(250);
+                        await Task.Delay(200);
                     }
-                    StatusText = $"Volume {SelectedPartition.Name} deleted. Space returned to unallocated reservoir.";
-                    MessageBox.Show($"Partition volume {SelectedPartition.Name} has been successfully deleted.", "Volume Deleted", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                    bool success = await deleteTask;
+                    if (success)
+                    {
+                        FormatProgress = 100;
+                        StatusText = $"Volume {SelectedPartition.Name} deleted successfully.";
+                        MessageBox.Show($"Partition volume {SelectedPartition.Name} has been successfully deleted.", "Volume Deleted", MessageBoxButton.OK, MessageBoxImage.Information);
+                        LoadDisks(); // WMI Reload
+                    }
+                    else
+                    {
+                        throw new Exception("diskpart delete volume script failed.");
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -262,27 +336,42 @@ namespace DiskGuardian.ViewModels
         {
             if (SelectedDisk == null || !CanConvertDiskStyle) return;
 
-            string targetStyle = SelectedDisk.Type == "NVMe" ? "GPT" : "MBR (Legacy)";
-            string newStyle = targetStyle == "GPT" ? "MBR" : "GPT";
+            string currentStyle = SelectedDisk.Type == "NVMe" ? "GPT" : "MBR";
+            string targetStyle = currentStyle == "GPT" ? "MBR" : "GPT";
 
-            var result = MessageBox.Show($"Confirm converting partition table style of Disk {SelectedDisk.Index} from {targetStyle} to {newStyle}?\nThis simulation will update layout headers.",
-                "Convert Partition Table", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var result = MessageBox.Show($"DANGEROUS DESTRUCTIVE WRITE: Converting partition style to {targetStyle} will COMPLETELY CLEAN THE ENTIRE DISK {SelectedDisk.Index}!\nAre you absolutely sure you want to clean all volumes and convert?",
+                "Destructive Convert Partition Table Style", MessageBoxButton.YesNo, MessageBoxImage.Error);
 
             if (result == MessageBoxResult.Yes)
             {
                 IsFormatting = true;
                 FormatProgress = 0;
-                StatusText = $"Rewriting disk headers to {newStyle} partition style...";
+                StatusText = $"Initializing disk {SelectedDisk.Index} and converting to {targetStyle} format...";
 
                 try
                 {
-                    for (int i = 0; i <= 100; i += 25)
+                    string script = $"select disk {SelectedDisk.Index}\nclean\nconvert {targetStyle.ToLower()}\n";
+
+                    var convertTask = RunDiskpartCommandAsync(script);
+                    for (int i = 0; i <= 90; i += 10)
                     {
+                        if (convertTask.IsCompleted) break;
                         FormatProgress = i;
                         await Task.Delay(300);
                     }
-                    StatusText = $"Disk {SelectedDisk.Index} successfully converted to {newStyle}.";
-                    MessageBox.Show($"Disk partition table format successfully converted to {newStyle}.", "Conversion Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                    bool success = await convertTask;
+                    if (success)
+                    {
+                        FormatProgress = 100;
+                        StatusText = $"Disk {SelectedDisk.Index} successfully converted to {targetStyle}.";
+                        MessageBox.Show($"Disk partition table format successfully converted to {targetStyle}.", "Conversion Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+                        LoadDisks(); // WMI Reload
+                    }
+                    else
+                    {
+                        throw new Exception("diskpart convert schema execution returned non-zero code.");
+                    }
                 }
                 catch (Exception ex)
                 {
