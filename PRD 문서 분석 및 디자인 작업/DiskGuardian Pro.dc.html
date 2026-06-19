@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #2A323D; border-radius: 6px; }
+  @keyframes dgblink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes dgpulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+</style>
+</helmet>
+
+<div style="width:max-content; min-width:100%; min-height:100vh; box-sizing:border-box; padding:56px 64px 90px; background:#E4E2DC; display:flex; flex-direction:column; gap:60px; font-family:'IBM Plex Sans',sans-serif;">
+
+  <div style="display:flex; align-items:flex-end; justify-content:space-between; width:1440px;">
+    <div>
+      <div style="display:flex; align-items:center; gap:13px; margin-bottom:14px;">
+        <div style="width:40px; height:40px; border-radius:10px; background:linear-gradient(150deg,#0E1117,#16222B); border:1px solid #1C5A72; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 16px rgba(0,217,255,0.2);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00D9FF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div>
+          <div style="font-size:13px; font-weight:600; letter-spacing:0.14em; color:#8C867C; text-transform:uppercase;">Enterprise Storage Platform</div>
+          <div style="font-size:30px; font-weight:700; color:#1E1C18; letter-spacing:-0.02em; line-height:1.1;">DiskGuardian&nbsp;Pro</div>
+        </div>
+      </div>
+      <div style="font-size:14px; color:#6B665E; max-width:760px; line-height:1.5;">전문가용 디스크 보안 삭제 · SSD/NVMe 관리 · 진단 · 복제 통합 솔루션 — 정보 구조부터 디자인 시스템, 전체 13개 화면까지의 풀 UI 사양서.</div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <div style="background:#fff; border:1px solid #D2CEC5; border-radius:8px; padding:10px 16px; text-align:center;"><div style="font-size:22px; font-weight:700; color:#1E1C18; font-family:'IBM Plex Mono',monospace;">15</div><div style="font-size:11px; color:#8C867C; margin-top:2px;">SCREENS</div></div>
+      <div style="background:#fff; border:1px solid #D2CEC5; border-radius:8px; padding:10px 16px; text-align:center;"><div style="font-size:22px; font-weight:700; color:#1E1C18; font-family:'IBM Plex Mono',monospace;">13</div><div style="font-size:11px; color:#8C867C; margin-top:2px;">MODULES</div></div>
+      <div style="background:#0E1117; border:1px solid #1C5A72; border-radius:8px; padding:10px 16px; text-align:center;"><div style="font-size:22px; font-weight:700; color:#00D9FF; font-family:'IBM Plex Mono',monospace;">v3.4</div><div style="font-size:11px; color:#5B6571; margin-top:2px;">DARK UI</div></div>
+    </div>
+  </div>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">01</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">Design System</span>
+      <span style="font-size:13px; color:#8C867C;">— 컬러 · 타이포그래피 · 컴포넌트 라이브러리</span>
+    </div>
+    <div style="width:1440px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); background:#0E1117;">
+      <div style="padding:34px 38px; background:#0E1117; color:#E6EDF3;">
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-bottom:34px;">
+          <div>
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#5B6571; text-transform:uppercase; margin-bottom:16px;">Core Palette</div>
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;">
+              <div><div style="height:64px; border-radius:9px; background:#0E1117; border:1px solid #2A323D;"></div><div style="font-size:11.5px; font-weight:600; color:#C9D3DE; margin-top:7px;">Background</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">#0E1117</div></div>
+              <div><div style="height:64px; border-radius:9px; background:#161B22; border:1px solid #2A323D;"></div><div style="font-size:11.5px; font-weight:600; color:#C9D3DE; margin-top:7px;">Surface</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">#161B22</div></div>
+              <div><div style="height:64px; border-radius:9px; background:#232A34; border:1px solid #2A323D;"></div><div style="font-size:11.5px; font-weight:600; color:#C9D3DE; margin-top:7px;">Card</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">#232A34</div></div>
+              <div><div style="height:64px; border-radius:9px; background:#0C1117; border:1px solid #2A323D;"></div><div style="font-size:11.5px; font-weight:600; color:#C9D3DE; margin-top:7px;">Inset</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">#0C1117</div></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#5B6571; text-transform:uppercase; margin-bottom:16px;">Semantic / Accent</div>
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;">
+              <div><div style="height:64px; border-radius:9px; background:#00D9FF; box-shadow:0 0 18px rgba(0,217,255,0.4);"></div><div style="font-size:11.5px; font-weight:600; color:#C9D3DE; margin-top:7px;">Accent</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">#00D9FF</div></div>
+              <div><div style="height:64px; border-radius:9px; background:#00C853;"></div><div style="font-size:11.5px; font-weight:600; color:#C9D3DE; margin-top:7px;">Success</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">#00C853</div></div>
+              <div><div style="height:64px; border-radius:9px; background:#FFB300;"></div><div style="font-size:11.5px; font-weight:600; color:#C9D3DE; margin-top:7px;">Warning</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">#FFB300</div></div>
+              <div><div style="height:64px; border-radius:9px; background:#FF5252;"></div><div style="font-size:11.5px; font-weight:600; color:#C9D3DE; margin-top:7px;">Danger</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">#FF5252</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:1px; background:#1F2630; margin-bottom:30px;"></div>
+
+        <div style="display:grid; grid-template-columns:1.1fr 1fr; gap:34px; margin-bottom:32px;">
+          <div>
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#5B6571; text-transform:uppercase; margin-bottom:18px;">Typography — IBM Plex</div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div style="display:flex; align-items:baseline; gap:16px; white-space:nowrap;"><span style="width:70px; font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">28 / 700</span><span style="font-size:28px; font-weight:700; color:#F0F5FA; letter-spacing:-0.02em;">Storage Health</span></div>
+              <div style="display:flex; align-items:baseline; gap:16px; white-space:nowrap;"><span style="width:70px; font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">20 / 600</span><span style="font-size:20px; font-weight:600; color:#E6EDF3;">디스크 관리 센터</span></div>
+              <div style="display:flex; align-items:baseline; gap:16px; white-space:nowrap;"><span style="width:70px; font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">14 / 500</span><span style="font-size:14px; font-weight:500; color:#C9D3DE;">본문 텍스트 · Body Regular</span></div>
+              <div style="display:flex; align-items:baseline; gap:16px; white-space:nowrap;"><span style="width:70px; font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">12 / 400</span><span style="font-size:12px; color:#8B949E;">보조 설명 · Secondary caption text</span></div>
+              <div style="display:flex; align-items:baseline; gap:16px; white-space:nowrap;"><span style="width:70px; font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">Mono</span><span style="font-size:15px; font-weight:500; color:#00D9FF; font-family:'IBM Plex Mono',monospace;">SN · S7DXNX0WB42196 · 1.92 GB/s</span></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#5B6571; text-transform:uppercase; margin-bottom:18px;">Status Indicators</div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+              <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#00C853; background:rgba(0,200,83,0.1); border:1px solid rgba(0,200,83,0.28); padding:4px 10px; border-radius:6px;"><span style="width:6px;height:6px;border-radius:50%;background:#00C853;"></span>정상</span>
+              <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#FFB300; background:rgba(255,179,0,0.1); border:1px solid rgba(255,179,0,0.28); padding:4px 10px; border-radius:6px;"><span style="width:6px;height:6px;border-radius:50%;background:#FFB300;"></span>주의</span>
+              <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#FF5252; background:rgba(255,82,82,0.1); border:1px solid rgba(255,82,82,0.28); padding:4px 10px; border-radius:6px;"><span style="width:6px;height:6px;border-radius:50%;background:#FF5252;"></span>위험</span>
+              <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#00D9FF; background:rgba(0,217,255,0.1); border:1px solid rgba(0,217,255,0.28); padding:4px 10px; border-radius:6px;"><span style="width:6px;height:6px;border-radius:50%;background:#00D9FF;"></span>작업중</span>
+            </div>
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#5B6571; text-transform:uppercase; margin-bottom:14px;">Buttons</div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button style="height:34px; padding:0 16px; border:none; border-radius:8px; background:linear-gradient(180deg,#00D9FF,#00B4E0); color:#04222B; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;">Primary</button>
+              <button style="height:34px; padding:0 16px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer;">Secondary</button>
+              <button style="height:34px; padding:0 16px; border:1px solid rgba(255,82,82,0.4); border-radius:8px; background:rgba(255,82,82,0.08); color:#FF7B7B; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;">Danger</button>
+              <button style="height:34px; padding:0 16px; border:none; border-radius:8px; background:transparent; color:#8B949E; font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer;">Ghost</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:1px; background:#1F2630; margin-bottom:30px;"></div>
+
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:18px;">
+          <div>
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#5B6571; text-transform:uppercase; margin-bottom:14px;">Progress</div>
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:10px; padding:14px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="font-size:11.5px; color:#9BA7B4;">DoD Wipe</span><span style="font-size:11.5px; font-weight:600; color:#00D9FF; font-family:'IBM Plex Mono',monospace;">68%</span></div>
+              <div style="height:7px; border-radius:5px; background:#0C1117; overflow:hidden;"><div style="width:68%; height:100%; border-radius:5px; background:linear-gradient(90deg,#00D9FF,#0090C8);"></div></div>
+              <div style="display:flex; justify-content:space-between; margin-top:9px;"><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">1.92 GB/s</span><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">ETA 04:12</span></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#5B6571; text-transform:uppercase; margin-bottom:14px;">Health Ring</div>
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:10px; padding:14px; display:flex; align-items:center; justify-content:center;">
+              <div style="width:84px; height:84px; border-radius:50%; background:conic-gradient(#00C853 0% 92%, #232A34 92% 100%); display:flex; align-items:center; justify-content:center;">
+                <div style="width:62px; height:62px; border-radius:50%; background:#161B22; display:flex; flex-direction:column; align-items:center; justify-content:center;"><span style="font-size:19px; font-weight:700; color:#F0F5FA; font-family:'IBM Plex Mono',monospace;">92</span><span style="font-size:9px; color:#6E7681;">HEALTH</span></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#5B6571; text-transform:uppercase; margin-bottom:14px;">Form Input</div>
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:10px; padding:14px;">
+              <div style="font-size:11px; color:#8B949E; margin-bottom:7px;">확인 문구 입력</div>
+              <div style="height:34px; background:#0C1117; border:1px solid #2E3742; border-radius:7px; display:flex; align-items:center; padding:0 11px; font-size:12.5px; color:#FF7B7B; font-family:'IBM Plex Mono',monospace; letter-spacing:0.1em;">ERASE<span style="width:1.5px; height:16px; background:#FF5252; margin-left:2px; animation:dgblink 1s step-end infinite;"></span></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#5B6571; text-transform:uppercase; margin-bottom:14px;">Radius · Elevation</div>
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:10px; padding:14px; display:flex; gap:10px; align-items:center;">
+              <div style="width:40px; height:40px; border-radius:6px; background:#232A34; border:1px solid #2E3742;"></div>
+              <div style="width:40px; height:40px; border-radius:10px; background:#232A34; border:1px solid #2E3742;"></div>
+              <div style="width:40px; height:40px; border-radius:50%; background:#232A34; border:1px solid #2E3742; box-shadow:0 6px 18px rgba(0,0,0,0.5);"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">02</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">Dashboard</span>
+      <span style="font-size:13px; color:#8C867C;">— 시스템 개요 · KPI · 실시간 작업 모니터링</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="대시보드" subtitle="시스템 개요 및 실시간 모니터링" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="dashboard" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; background:#0E1117; padding:20px 22px; overflow:hidden; display:flex; flex-direction:column; gap:14px;">
+
+          <div style="display:flex; align-items:flex-end; justify-content:space-between;">
+            <div>
+              <div style="font-size:19px; font-weight:700; color:#F0F5FA; letter-spacing:-0.01em;">시스템 개요</div>
+              <div style="font-size:12px; color:#6E7681; margin-top:3px;">마지막 스캔 14:31 · 6개 장치 연결됨 · 전체 정상 운영중</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button style="height:32px; padding:0 13px; border:1px solid #2E3742; border-radius:7px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>리포트 내보내기</button>
+              <button style="height:32px; padding:0 13px; border:none; border-radius:7px; background:linear-gradient(180deg,#00D9FF,#00B4E0); color:#04222B; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#04222B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 3v6h6"/></svg>새로고침</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px;">
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:13px 15px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:11px;"><span style="font-size:11.5px; color:#8B949E; font-weight:500;">SSD</span><span style="width:26px; height:26px; border-radius:7px; background:rgba(0,217,255,0.1); display:flex; align-items:center; justify-content:center; color:#00D9FF;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h.01M11 12h.01"/></svg></span></div>
+              <div style="display:flex; align-items:flex-end; gap:6px;"><span style="font-size:26px; font-weight:700; color:#F0F5FA; font-family:'IBM Plex Mono',monospace; line-height:1;">2</span><span style="white-space:nowrap; font-size:11px; color:#6E7681; margin-bottom:3px;">대 · 4.0 TB</span></div>
+              <div style="font-size:11px; color:#00C853; margin-top:8px; font-weight:500;">평균 Health 96%</div>
+            </div>
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:13px 15px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:11px;"><span style="font-size:11.5px; color:#8B949E; font-weight:500;">HDD</span><span style="width:26px; height:26px; border-radius:7px; background:rgba(155,167,180,0.12); display:flex; align-items:center; justify-content:center; color:#9BA7B4;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></span></div>
+              <div style="display:flex; align-items:flex-end; gap:6px;"><span style="font-size:26px; font-weight:700; color:#F0F5FA; font-family:'IBM Plex Mono',monospace; line-height:1;">1</span><span style="white-space:nowrap; font-size:11px; color:#6E7681; margin-bottom:3px;">대 · 2.0 TB</span></div>
+              <div style="font-size:11px; color:#FFB300; margin-top:8px; font-weight:500;">평균 Health 88%</div>
+            </div>
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:13px 15px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:11px;"><span style="font-size:11.5px; color:#8B949E; font-weight:500;">NVMe</span><span style="width:26px; height:26px; border-radius:7px; background:rgba(0,217,255,0.1); display:flex; align-items:center; justify-content:center; color:#00D9FF;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span></div>
+              <div style="display:flex; align-items:flex-end; gap:6px;"><span style="font-size:26px; font-weight:700; color:#F0F5FA; font-family:'IBM Plex Mono',monospace; line-height:1;">2</span><span style="white-space:nowrap; font-size:11px; color:#6E7681; margin-bottom:3px;">대 · 2.5 TB</span></div>
+              <div style="font-size:11px; color:#00C853; margin-top:8px; font-weight:500;">평균 Health 99%</div>
+            </div>
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:13px 15px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:11px;"><span style="font-size:11.5px; color:#8B949E; font-weight:500;">USB</span><span style="width:26px; height:26px; border-radius:7px; background:rgba(155,167,180,0.12); display:flex; align-items:center; justify-content:center; color:#9BA7B4;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10" cy="7" r="1"/><circle cx="4" cy="20" r="1"/><path d="M4.7 19.3 19 5M21 3l-3 1 2 2 1-3zM9.26 7.68 5 12l2 5"/></svg></span></div>
+              <div style="display:flex; align-items:flex-end; gap:6px;"><span style="font-size:26px; font-weight:700; color:#F0F5FA; font-family:'IBM Plex Mono',monospace; line-height:1;">1</span><span style="white-space:nowrap; font-size:11px; color:#6E7681; margin-bottom:3px;">대 · 64 GB</span></div>
+              <div style="font-size:11px; color:#6E7681; margin-top:8px; font-weight:500;">제거 가능</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px;">
+            <div style="width:264px; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; display:flex; flex-direction:column;">
+              <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:12px;">Storage Health Score</div>
+              <div style="display:flex; align-items:center; gap:16px;">
+                <div style="width:104px; height:104px; border-radius:50%; background:conic-gradient(#00C853 0% 94%, #232A34 94% 100%); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <div style="width:80px; height:80px; border-radius:50%; background:#161B22; display:flex; flex-direction:column; align-items:center; justify-content:center;"><span style="font-size:27px; font-weight:700; color:#F0F5FA; font-family:'IBM Plex Mono',monospace; line-height:1;">94</span><span style="font-size:9px; color:#6E7681; letter-spacing:0.1em; margin-top:2px;">/ 100</span></div>
+                </div>
+                <div style="flex:1; display:flex; flex-direction:column; gap:9px;">
+                  <div><div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span style="font-size:11px; color:#8B949E;">SMART</span><span style="font-size:11px; color:#00C853; font-family:'IBM Plex Mono',monospace;">98</span></div><div style="height:5px; border-radius:3px; background:#0C1117;"><div style="width:98%; height:100%; border-radius:3px; background:#00C853;"></div></div></div>
+                  <div><div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span style="font-size:11px; color:#8B949E;">수명</span><span style="font-size:11px; color:#00C853; font-family:'IBM Plex Mono',monospace;">91</span></div><div style="height:5px; border-radius:3px; background:#0C1117;"><div style="width:91%; height:100%; border-radius:3px; background:#00C853;"></div></div></div>
+                  <div><div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span style="font-size:11px; color:#8B949E;">온도</span><span style="font-size:11px; color:#FFB300; font-family:'IBM Plex Mono',monospace;">82</span></div><div style="height:5px; border-radius:3px; background:#0C1117;"><div style="width:82%; height:100%; border-radius:3px; background:#FFB300;"></div></div></div>
+                </div>
+              </div>
+            </div>
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;"><span style="white-space:nowrap; font-size:12.5px; font-weight:600; color:#C9D3DE;">Capacity Overview</span><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">4.21 / 8.00 TB</span></div>
+              <div style="display:flex; flex-direction:column; gap:11px;">
+                <div><div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span style="font-size:11.5px; color:#C9D3DE;">Samsung 990 PRO <span style="color:#6E7681;">2TB NVMe</span></span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">1.42 / 2.00 TB</span></div><div style="height:8px; border-radius:5px; background:#0C1117; overflow:hidden;"><div style="width:71%; height:100%; background:linear-gradient(90deg,#00D9FF,#0090C8);"></div></div></div>
+                <div><div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span style="font-size:11.5px; color:#C9D3DE;">WD Black SN850X <span style="color:#6E7681;">500GB NVMe</span></span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">0.31 / 0.50 TB</span></div><div style="height:8px; border-radius:5px; background:#0C1117; overflow:hidden;"><div style="width:62%; height:100%; background:linear-gradient(90deg,#00D9FF,#0090C8);"></div></div></div>
+                <div><div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span style="font-size:11.5px; color:#C9D3DE;">Crucial MX500 <span style="color:#6E7681;">2TB SATA</span></span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">1.88 / 2.00 TB</span></div><div style="height:8px; border-radius:5px; background:#0C1117; overflow:hidden;"><div style="width:94%; height:100%; background:linear-gradient(90deg,#FFB300,#E08600);"></div></div></div>
+                <div><div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span style="font-size:11.5px; color:#C9D3DE;">Seagate Barracuda <span style="color:#6E7681;">2TB HDD</span></span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">0.60 / 2.00 TB</span></div><div style="height:8px; border-radius:5px; background:#0C1117; overflow:hidden;"><div style="width:30%; height:100%; background:linear-gradient(90deg,#00D9FF,#0090C8);"></div></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; display:flex; flex-direction:column; min-height:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;"><span style="white-space:nowrap; font-size:12.5px; font-weight:600; color:#C9D3DE;">최근 작업 (Recent Operations)</span><span style="font-size:11px; color:#00D9FF; cursor:pointer;">전체 로그 보기 →</span></div>
+            <div style="display:grid; grid-template-columns:140px 1fr 110px 90px 90px; padding:0 4px 9px; border-bottom:1px solid #1F2630; font-size:10.5px; font-weight:600; letter-spacing:0.05em; color:#5B6571; text-transform:uppercase;"><span>시간</span><span>작업 · 장치</span><span>방식</span><span>처리량</span><span>결과</span></div>
+            <div style="display:flex; flex-direction:column;">
+              <div style="display:grid; grid-template-columns:140px 1fr 110px 90px 90px; align-items:center; padding:11px 4px; border-bottom:1px solid #161D26;"><span style="font-size:11.5px; color:#8B949E; font-family:'IBM Plex Mono',monospace;">14:08:22</span><span style="font-size:12px; color:#E6EDF3;">보안 삭제 · <span style="color:#8B949E;">Crucial MX500</span></span><span style="font-size:11px; color:#9BA7B4;">DoD 5220.22-M</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">1.9 GB/s</span><span style="font-size:11px; font-weight:600; color:#00C853;">● 완료</span></div>
+              <div style="display:grid; grid-template-columns:140px 1fr 110px 90px 90px; align-items:center; padding:11px 4px; border-bottom:1px solid #161D26;"><span style="font-size:11.5px; color:#8B949E; font-family:'IBM Plex Mono',monospace;">13:42:05</span><span style="font-size:12px; color:#E6EDF3;">디스크 복제 · <span style="color:#8B949E;">990 PRO → SN850X</span></span><span style="font-size:11px; color:#9BA7B4;">Sector Clone</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">2.4 GB/s</span><span style="font-size:11px; font-weight:600; color:#00C853;">● 완료</span></div>
+              <div style="display:grid; grid-template-columns:140px 1fr 110px 90px 90px; align-items:center; padding:11px 4px; border-bottom:1px solid #161D26;"><span style="font-size:11.5px; color:#8B949E; font-family:'IBM Plex Mono',monospace;">13:15:47</span><span style="font-size:12px; color:#E6EDF3;">NVMe Sanitize · <span style="color:#8B949E;">WD SN850X</span></span><span style="font-size:11px; color:#9BA7B4;">Crypto Erase</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">—</span><span style="font-size:11px; font-weight:600; color:#00C853;">● 완료</span></div>
+              <div style="display:grid; grid-template-columns:140px 1fr 110px 90px 90px; align-items:center; padding:11px 4px; border-bottom:1px solid #161D26;"><span style="font-size:11.5px; color:#8B949E; font-family:'IBM Plex Mono',monospace;">12:50:11</span><span style="font-size:12px; color:#E6EDF3;">벤치마크 · <span style="color:#8B949E;">Samsung 990 PRO</span></span><span style="font-size:11px; color:#9BA7B4;">Seq + 4K</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">7.4 GB/s</span><span style="font-size:11px; font-weight:600; color:#00C853;">● 완료</span></div>
+              <div style="display:grid; grid-template-columns:140px 1fr 110px 90px 90px; align-items:center; padding:11px 4px;"><span style="font-size:11.5px; color:#8B949E; font-family:'IBM Plex Mono',monospace;">12:30:39</span><span style="font-size:12px; color:#E6EDF3;">펌웨어 점검 · <span style="color:#8B949E;">Seagate Barracuda</span></span><span style="font-size:11px; color:#9BA7B4;">SMART Scan</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">—</span><span style="font-size:11px; font-weight:600; color:#FFB300;">● 주의</span></div>
+            </div>
+          </div>
+
+        </main>
+        <aside style="width:320px; min-width:320px; background:#12171F; border-left:1px solid #1F2630; padding:16px; overflow:hidden; display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:11px;"><span style="font-size:12px; font-weight:600; color:#C9D3DE;">실행중인 작업</span><span style="font-size:10px; font-weight:700; color:#00D9FF; background:rgba(0,217,255,0.1); padding:2px 7px; border-radius:10px;">2 ACTIVE</span></div>
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:10px; padding:13px; margin-bottom:9px;">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:9px;"><span style="width:8px; height:8px; border-radius:50%; background:#00D9FF; box-shadow:0 0 8px #00D9FF; animation:dgpulse 1.4s infinite;"></span><span style="font-size:12px; font-weight:600; color:#E6EDF3;">DoD Wipe</span><span style="margin-left:auto; font-size:11px; color:#00D9FF; font-family:'IBM Plex Mono',monospace;">68%</span></div>
+              <div style="font-size:11px; color:#8B949E; margin-bottom:9px;">Crucial MX500 2TB · Pass 2/3</div>
+              <div style="height:6px; border-radius:4px; background:#0C1117; overflow:hidden;"><div style="width:68%; height:100%; background:linear-gradient(90deg,#00D9FF,#0090C8);"></div></div>
+              <div style="display:flex; justify-content:space-between; margin-top:8px;"><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">1.92 GB/s</span><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">ETA 04:12</span></div>
+            </div>
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:10px; padding:13px;">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:9px;"><span style="width:8px; height:8px; border-radius:50%; background:#00C853; box-shadow:0 0 8px #00C853; animation:dgpulse 1.4s infinite;"></span><span style="font-size:12px; font-weight:600; color:#E6EDF3;">SMART 스캔</span><span style="margin-left:auto; font-size:11px; color:#00C853; font-family:'IBM Plex Mono',monospace;">91%</span></div>
+              <div style="font-size:11px; color:#8B949E; margin-bottom:9px;">전체 장치 진단 · 5/6 완료</div>
+              <div style="height:6px; border-radius:4px; background:#0C1117; overflow:hidden;"><div style="width:91%; height:100%; background:linear-gradient(90deg,#00C853,#00A040);"></div></div>
+              <div style="display:flex; justify-content:space-between; margin-top:8px;"><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">진단중</span><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">ETA 00:18</span></div>
+            </div>
+          </div>
+
+          <div style="flex:1; display:flex; flex-direction:column; min-height:0;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:11px;"><span style="font-size:12px; font-weight:600; color:#C9D3DE;">SMART 경고</span><span style="font-size:10px; font-weight:700; color:#FFB300; background:rgba(255,179,0,0.1); padding:2px 7px; border-radius:10px;">1 WARN</span></div>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+              <div style="display:flex; gap:10px; background:rgba(255,179,0,0.06); border:1px solid rgba(255,179,0,0.22); border-radius:10px; padding:11px;">
+                <span style="color:#FFB300; flex-shrink:0; margin-top:1px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+                <div><div style="font-size:11.5px; font-weight:600; color:#FFD166;">재할당 섹터 증가</div><div style="font-size:11px; color:#8B949E; margin-top:3px; line-height:1.45;">Seagate Barracuda · Reallocated 24 sectors. 백업 권장.</div></div>
+              </div>
+              <div style="display:flex; gap:10px; background:#161B22; border:1px solid #232A34; border-radius:10px; padding:11px;">
+                <span style="color:#00C853; flex-shrink:0; margin-top:1px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+                <div><div style="font-size:11.5px; font-weight:600; color:#C9D3DE;">전체 NVMe 정상</div><div style="font-size:11px; color:#8B949E; margin-top:3px; line-height:1.45;">온도 · 수명 · 오류 카운트 모두 임계값 이내.</div></div>
+              </div>
+            </div>
+            <div style="margin-top:auto; padding-top:14px;">
+              <div style="font-size:11px; font-weight:600; color:#5B6571; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:9px;">빠른 작업</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button style="height:36px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer;">보안 삭제</button>
+                <button style="height:36px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer;">디스크 복제</button>
+                <button style="height:36px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer;">벤치마크</button>
+                <button style="height:36px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer;">증명서 발급</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">03</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">Information Architecture</span>
+      <span style="font-size:13px; color:#8C867C;">— 정보 구조 · 네비게이션 · 화면 계층 · 사용자 흐름</span>
+    </div>
+    <div style="width:1440px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); background:#0E1117; color:#E6EDF3;">
+      <div style="padding:34px 38px;">
+
+        <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#5B6571; text-transform:uppercase; margin-bottom:18px;">App Structure — 4개 그룹 · 13개 모듈</div>
+
+        <div style="display:flex; align-items:flex-start; gap:14px; margin-bottom:32px;">
+          <div style="flex-shrink:0; align-self:center;">
+            <div style="width:128px; padding:16px 12px; border-radius:12px; background:linear-gradient(150deg,#0E2630,#103E52); border:1px solid #1C5A72; text-align:center; box-shadow:0 0 22px rgba(0,217,255,0.18);">
+              <div style="width:34px; height:34px; margin:0 auto 9px; border-radius:9px; background:rgba(0,217,255,0.12); display:flex; align-items:center; justify-content:center; color:#00D9FF;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+              <div style="font-size:13px; font-weight:700; color:#F0F5FA;">DiskGuardian</div>
+              <div style="font-size:10px; font-weight:600; color:#00D9FF; letter-spacing:0.12em; margin-top:2px;">PRO ROOT</div>
+            </div>
+          </div>
+
+          <div style="flex:1; display:grid; grid-template-columns:repeat(4,1fr); gap:12px;">
+
+            <div style="background:#12171F; border:1px solid #1F2630; border-radius:11px; overflow:hidden;">
+              <div style="padding:10px 13px; background:rgba(0,217,255,0.06); border-bottom:1px solid #1F2630; display:flex; align-items:center; gap:7px;"><span style="width:7px; height:7px; border-radius:2px; background:#00D9FF;"></span><span style="font-size:12px; font-weight:700; color:#C9D3DE;">개요</span></div>
+              <div style="padding:10px;">
+                <div style="background:#1A212B; border:1px solid #232A34; border-radius:8px; padding:9px 11px;"><div style="font-size:12px; font-weight:600; color:#E6EDF3;">Dashboard</div><div style="font-size:10.5px; color:#6E7681; margin-top:3px; line-height:1.4;">KPI · Health Score · Running Tasks · SMART Alerts</div></div>
+              </div>
+            </div>
+
+            <div style="background:#12171F; border:1px solid #1F2630; border-radius:11px; overflow:hidden;">
+              <div style="padding:10px 13px; background:rgba(0,217,255,0.06); border-bottom:1px solid #1F2630; display:flex; align-items:center; gap:7px;"><span style="width:7px; height:7px; border-radius:2px; background:#00D9FF;"></span><span style="font-size:12px; font-weight:700; color:#C9D3DE;">저장장치 관리</span></div>
+              <div style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+                <div style="background:#1A212B; border:1px solid #232A34; border-radius:8px; padding:8px 11px;"><div style="font-size:12px; font-weight:600; color:#E6EDF3;">Disk Manager</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">드라이브 · 상세 · SMART</div></div>
+                <div style="background:#1A212B; border:1px solid #232A34; border-radius:8px; padding:8px 11px;"><div style="font-size:12px; font-weight:600; color:#E6EDF3;">NVMe Center</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">Controller · Namespace</div></div>
+                <div style="background:#1A212B; border:1px solid #232A34; border-radius:8px; padding:8px 11px;"><div style="font-size:12px; font-weight:600; color:#E6EDF3;">SSD Toolbox</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">수명 · TRIM · Firmware</div></div>
+                <div style="background:#1A212B; border:1px solid #232A34; border-radius:8px; padding:8px 11px;"><div style="font-size:12px; font-weight:600; color:#E6EDF3;">SMART Monitor</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">테이블 · 온도 · 예측</div></div>
+              </div>
+            </div>
+
+            <div style="background:#12171F; border:1px solid #1F2630; border-radius:11px; overflow:hidden;">
+              <div style="padding:10px 13px; background:rgba(255,82,82,0.06); border-bottom:1px solid #1F2630; display:flex; align-items:center; gap:7px;"><span style="width:7px; height:7px; border-radius:2px; background:#FF5252;"></span><span style="font-size:12px; font-weight:700; color:#C9D3DE;">작업 도구</span></div>
+              <div style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+                <div style="background:rgba(255,82,82,0.06); border:1px solid rgba(255,82,82,0.22); border-radius:8px; padding:8px 11px;"><div style="font-size:12px; font-weight:600; color:#FF9B9B;">Secure Erase Center</div><div style="font-size:10.5px; color:#8B949E; margin-top:2px;">DoD · Sanitize · 증명</div></div>
+                <div style="background:#1A212B; border:1px solid #232A34; border-radius:8px; padding:8px 11px;"><div style="font-size:12px; font-weight:600; color:#E6EDF3;">Benchmark Lab</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">Seq · Random · IOPS</div></div>
+                <div style="background:#1A212B; border:1px solid #232A34; border-radius:8px; padding:8px 11px;"><div style="font-size:12px; font-weight:600; color:#E6EDF3;">Partition Manager</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">생성 · 병합 · GPT/MBR</div></div>
+                <div style="background:#1A212B; border:1px solid #232A34; border-radius:8px; padding:8px 11px;"><div style="font-size:12px; font-weight:600; color:#E6EDF3;">Clone Center</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">Clone · Image B/R</div></div>
+                <div style="background:#1A212B; border:1px solid #232A34; border-radius:8px; padding:8px 11px;"><div style="font-size:12px; font-weight:600; color:#E6EDF3;">WinPE Builder</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">5-Step Wizard</div></div>
+              </div>
+            </div>
+
+            <div style="background:#12171F; border:1px solid #1F2630; border-radius:11px; overflow:hidden;">
+              <div style="padding:10px 13px; background:rgba(0,200,83,0.06); border-bottom:1px solid #1F2630; display:flex; align-items:center; gap:7px;"><span style="width:7px; height:7px; border-radius:2px; background:#00C853;"></span><span style="font-size:12px; font-weight:700; color:#C9D3DE;">리포트 & 시스템</span></div>
+              <div style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+                <div style="background:#1A212B; border:1px solid #232A34; border-radius:8px; padding:8px 11px;"><div style="font-size:12px; font-weight:600; color:#E6EDF3;">Reports & Certificates</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">PDF · CSV · JSON</div></div>
+                <div style="background:#1A212B; border:1px solid #232A34; border-radius:8px; padding:8px 11px;"><div style="font-size:12px; font-weight:600; color:#E6EDF3;">Logs & Audit</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">Timeline · 검색 · Export</div></div>
+                <div style="background:#1A212B; border:1px solid #232A34; border-radius:8px; padding:8px 11px;"><div style="font-size:12px; font-weight:600; color:#E6EDF3;">Settings</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">일반 · 보안 · 알림</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:1px; background:#1F2630; margin-bottom:26px;"></div>
+
+        <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#5B6571; text-transform:uppercase; margin-bottom:18px;">User Flow — 보안 삭제 (다중 안전장치)</div>
+        <div style="display:flex; align-items:stretch; gap:0;">
+          <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:10px; padding:14px;"><div style="font-size:11px; font-weight:700; color:#00D9FF; font-family:'IBM Plex Mono',monospace; margin-bottom:7px;">01</div><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">장치 선택</div><div style="font-size:11px; color:#8B949E; margin-top:5px; line-height:1.45;">Disk Manager에서 대상 드라이브 선택, 시스템 디스크 자동 차단</div></div>
+          <div style="display:flex; align-items:center; color:#3A434F; padding:0 4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:10px; padding:14px;"><div style="font-size:11px; font-weight:700; color:#00D9FF; font-family:'IBM Plex Mono',monospace; margin-bottom:7px;">02</div><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">방식 선택</div><div style="font-size:11px; color:#8B949E; margin-top:5px; line-height:1.45;">Quick · Zero · DoD 5220.22-M · Secure Erase · NVMe Sanitize</div></div>
+          <div style="display:flex; align-items:center; color:#3A434F; padding:0 4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          <div style="flex:1; background:rgba(255,82,82,0.06); border:1px solid rgba(255,82,82,0.25); border-radius:10px; padding:14px;"><div style="font-size:11px; font-weight:700; color:#FF7B7B; font-family:'IBM Plex Mono',monospace; margin-bottom:7px;">03</div><div style="font-size:12.5px; font-weight:600; color:#FF9B9B;">2단계 확인</div><div style="font-size:11px; color:#8B949E; margin-top:5px; line-height:1.45;">시리얼 번호 확인 + "ERASE" 입력, 되돌릴 수 없음 경고</div></div>
+          <div style="display:flex; align-items:center; color:#3A434F; padding:0 4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:10px; padding:14px;"><div style="font-size:11px; font-weight:700; color:#00D9FF; font-family:'IBM Plex Mono',monospace; margin-bottom:7px;">04</div><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">실행 · 진행</div><div style="font-size:11px; color:#8B949E; margin-top:5px; line-height:1.45;">Progress · Throughput · ETA · Pass 추적, 작업 로그 기록</div></div>
+          <div style="display:flex; align-items:center; color:#3A434F; padding:0 4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          <div style="flex:1; background:rgba(0,200,83,0.06); border:1px solid rgba(0,200,83,0.25); border-radius:10px; padding:14px;"><div style="font-size:11px; font-weight:700; color:#00C853; font-family:'IBM Plex Mono',monospace; margin-bottom:7px;">05</div><div style="font-size:12.5px; font-weight:600; color:#6FE29A;">증명서 발급</div><div style="font-size:11px; color:#8B949E; margin-top:5px; line-height:1.45;">PDF 삭제 증명서 + Audit Trail 자동 생성</div></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">04</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">Disk Manager</span>
+      <span style="font-size:13px; color:#8C867C;">— 연결 장치 목록 · 드라이브 상세 · 파티션 맵</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="디스크 관리" subtitle="연결된 저장장치 6개" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="disk" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; padding:20px 22px; overflow:hidden; display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; align-items:flex-end; justify-content:space-between;">
+            <div><div style="font-size:19px; font-weight:700; color:#F0F5FA;">연결된 저장장치</div><div style="font-size:12px; color:#6E7681; margin-top:3px;">6개 장치 · 8.0 TB 총 용량 · SATA / NVMe / USB 인터페이스</div></div>
+            <div style="display:flex; gap:8px;">
+              <div style="display:flex; align-items:center; gap:7px; height:32px; padding:0 12px; background:#0C1117; border:1px solid #232C38; border-radius:7px; font-size:12px; color:#8B949E;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>전체</div>
+              <button style="height:32px; padding:0 13px; border:none; border-radius:7px; background:linear-gradient(180deg,#00D9FF,#00B4E0); color:#04222B; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer;">장치 재검색</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px; flex:1; min-height:0;">
+            <div style="width:560px; display:flex; flex-direction:column; gap:9px; overflow:hidden;">
+              <div style="display:grid; grid-template-columns:1fr 90px 90px 70px; padding:0 13px 2px; font-size:10.5px; font-weight:600; letter-spacing:0.05em; color:#5B6571; text-transform:uppercase;"><span>장치</span><span>유형</span><span>용량</span><span>Health</span></div>
+              <div style="background:#161B22; border:1px solid #00D9FF; border-radius:11px; padding:13px; box-shadow:0 0 0 1px rgba(0,217,255,0.25);">
+                <div style="display:grid; grid-template-columns:1fr 90px 90px 70px; align-items:center;">
+                  <div style="display:flex; align-items:center; gap:11px;"><span style="width:34px; height:34px; border-radius:8px; background:rgba(0,217,255,0.1); display:flex; align-items:center; justify-content:center; color:#00D9FF;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span><div><div style="font-size:12.5px; font-weight:600; color:#F0F5FA;">Samsung 990 PRO</div><div style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">S7DXNX0W · Disk 0</div></div></div>
+                  <span style="font-size:11px; color:#00D9FF; font-weight:600;">NVMe</span><span style="font-size:11.5px; color:#C9D3DE; font-family:'IBM Plex Mono',monospace;">2.0 TB</span><span style="font-size:11.5px; color:#00C853; font-weight:600; font-family:'IBM Plex Mono',monospace;">99%</span>
+                </div>
+              </div>
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:13px;"><div style="display:grid; grid-template-columns:1fr 90px 90px 70px; align-items:center;"><div style="display:flex; align-items:center; gap:11px;"><span style="width:34px; height:34px; border-radius:8px; background:rgba(0,217,255,0.08); display:flex; align-items:center; justify-content:center; color:#7DD8F0;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span><div><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">WD Black SN850X</div><div style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">23110X · Disk 1</div></div></div><span style="font-size:11px; color:#00D9FF; font-weight:600;">NVMe</span><span style="font-size:11.5px; color:#C9D3DE; font-family:'IBM Plex Mono',monospace;">0.5 TB</span><span style="font-size:11.5px; color:#00C853; font-weight:600; font-family:'IBM Plex Mono',monospace;">98%</span></div></div>
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:13px;"><div style="display:grid; grid-template-columns:1fr 90px 90px 70px; align-items:center;"><div style="display:flex; align-items:center; gap:11px;"><span style="width:34px; height:34px; border-radius:8px; background:rgba(0,217,255,0.08); display:flex; align-items:center; justify-content:center; color:#7DD8F0;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/></svg></span><div><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">Crucial MX500</div><div style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">2304E · Disk 2</div></div></div><span style="font-size:11px; color:#7DD8F0; font-weight:600;">SATA</span><span style="font-size:11.5px; color:#C9D3DE; font-family:'IBM Plex Mono',monospace;">2.0 TB</span><span style="font-size:11.5px; color:#00C853; font-weight:600; font-family:'IBM Plex Mono',monospace;">94%</span></div></div>
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:13px;"><div style="display:grid; grid-template-columns:1fr 90px 90px 70px; align-items:center;"><div style="display:flex; align-items:center; gap:11px;"><span style="width:34px; height:34px; border-radius:8px; background:rgba(155,167,180,0.1); display:flex; align-items:center; justify-content:center; color:#9BA7B4;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></span><div><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">Seagate Barracuda</div><div style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">ZA28V · Disk 3</div></div></div><span style="font-size:11px; color:#9BA7B4; font-weight:600;">HDD</span><span style="font-size:11.5px; color:#C9D3DE; font-family:'IBM Plex Mono',monospace;">2.0 TB</span><span style="font-size:11.5px; color:#FFB300; font-weight:600; font-family:'IBM Plex Mono',monospace;">88%</span></div></div>
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:13px;"><div style="display:grid; grid-template-columns:1fr 90px 90px 70px; align-items:center;"><div style="display:flex; align-items:center; gap:11px;"><span style="width:34px; height:34px; border-radius:8px; background:rgba(155,167,180,0.1); display:flex; align-items:center; justify-content:center; color:#9BA7B4;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="7" r="1"/><path d="M4.7 19.3 19 5M21 3l-3 1 2 2 1-3z"/></svg></span><div><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">SanDisk Ultra USB</div><div style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">4C530 · Disk 4</div></div></div><span style="font-size:11px; color:#9BA7B4; font-weight:600;">USB</span><span style="font-size:11.5px; color:#C9D3DE; font-family:'IBM Plex Mono',monospace;">64 GB</span><span style="font-size:11.5px; color:#9BA7B4; font-weight:600; font-family:'IBM Plex Mono',monospace;">—</span></div></div>
+            </div>
+
+            <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:12px;">
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:18px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                  <div style="display:flex; align-items:center; gap:12px;"><span style="width:42px; height:42px; border-radius:10px; background:rgba(0,217,255,0.1); display:flex; align-items:center; justify-content:center; color:#00D9FF;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span><div><div style="font-size:15px; font-weight:700; color:#F0F5FA;">Samsung 990 PRO 2TB</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace; margin-top:2px;">PCIe 4.0 ×4 · M.2 2280 · FW 4B2QJXD7</div></div></div>
+                  <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#00C853; background:rgba(0,200,83,0.1); border:1px solid rgba(0,200,83,0.28); padding:5px 11px; border-radius:7px;"><span style="width:6px;height:6px;border-radius:50%;background:#00C853;"></span>정상</span>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;">
+                  <div style="background:#0C1117; border:1px solid #1F2630; border-radius:9px; padding:11px;"><div style="font-size:10.5px; color:#6E7681; margin-bottom:5px;">전원 인가 시간</div><div style="font-size:15px; font-weight:700; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">1,284 h</div></div>
+                  <div style="background:#0C1117; border:1px solid #1F2630; border-radius:9px; padding:11px;"><div style="font-size:10.5px; color:#6E7681; margin-bottom:5px;">총 쓰기량</div><div style="font-size:15px; font-weight:700; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">42.7 TB</div></div>
+                  <div style="background:#0C1117; border:1px solid #1F2630; border-radius:9px; padding:11px;"><div style="font-size:10.5px; color:#6E7681; margin-bottom:5px;">온도</div><div style="font-size:15px; font-weight:700; color:#FFB300; font-family:'IBM Plex Mono',monospace;">48 °C</div></div>
+                  <div style="background:#0C1117; border:1px solid #1F2630; border-radius:9px; padding:11px;"><div style="font-size:10.5px; color:#6E7681; margin-bottom:5px;">예상 수명</div><div style="font-size:15px; font-weight:700; color:#00C853; font-family:'IBM Plex Mono',monospace;">99%</div></div>
+                </div>
+              </div>
+
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:18px; flex:1;">
+                <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:14px;">파티션 맵</div>
+                <div style="display:flex; height:46px; border-radius:8px; overflow:hidden; border:1px solid #2A323D;">
+                  <div style="width:6%; background:linear-gradient(180deg,#3A434F,#2A323D); display:flex; align-items:center; justify-content:center; font-size:10px; color:#C9D3DE; border-right:1px solid #0C1117;">EFI</div>
+                  <div style="width:64%; background:linear-gradient(180deg,#00D9FF,#0090C8); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:#04222B;">C: Windows · 1.28 TB</div>
+                  <div style="width:24%; background:linear-gradient(180deg,#1C6B8A,#13495E); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:#D7F2FA;">D: Data · 480 GB</div>
+                  <div style="width:6%; background:#232A34; display:flex; align-items:center; justify-content:center; font-size:10px; color:#6E7681;">여유</div>
+                </div>
+                <div style="display:flex; gap:18px; margin-top:14px;">
+                  <div style="display:flex; align-items:center; gap:7px;"><span style="width:10px;height:10px;border-radius:3px;background:#00D9FF;"></span><span style="font-size:11px; color:#9BA7B4;">NTFS · 부팅</span></div>
+                  <div style="display:flex; align-items:center; gap:7px;"><span style="width:10px;height:10px;border-radius:3px;background:#1C6B8A;"></span><span style="font-size:11px; color:#9BA7B4;">NTFS · 데이터</span></div>
+                  <div style="display:flex; align-items:center; gap:7px;"><span style="width:10px;height:10px;border-radius:3px;background:#3A434F;"></span><span style="font-size:11px; color:#9BA7B4;">시스템 예약</span></div>
+                </div>
+                <div style="display:flex; gap:9px; margin-top:18px;">
+                  <button style="height:34px; padding:0 14px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;">SMART 상세</button>
+                  <button style="height:34px; padding:0 14px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;">벤치마크</button>
+                  <button style="height:34px; padding:0 14px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;">파티션 관리</button>
+                  <button style="height:34px; padding:0 14px; border:1px solid rgba(255,82,82,0.4); border-radius:8px; background:rgba(255,82,82,0.08); color:#FF7B7B; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; margin-left:auto;">보안 삭제</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">05</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">Secure Erase Center</span>
+      <span style="font-size:13px; color:#8C867C;">— 보안 삭제 · 방식 선택 · 2단계 확인 · 실시간 진행</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="보안 삭제" subtitle="데이터 영구 삭제 · 복구 불가" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="erase" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; padding:20px 22px; overflow:hidden; display:flex; flex-direction:column; gap:14px;">
+
+          <div style="display:flex; gap:11px; align-items:center; background:rgba(255,82,82,0.06); border:1px solid rgba(255,82,82,0.25); border-radius:11px; padding:13px 16px;">
+            <span style="color:#FF5252; flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+            <div style="flex:1;"><span style="font-size:13px; font-weight:700; color:#FF9B9B;">위험 작업 구역</span><span style="font-size:12px; color:#C9A0A0; margin-left:9px;">이 작업은 데이터를 영구적으로 삭제하며 복구할 수 없습니다. 시스템 디스크는 자동 차단됩니다.</span></div>
+          </div>
+
+          <div style="display:flex; gap:14px; flex:1; min-height:0;">
+            <div style="flex:1; display:flex; flex-direction:column; gap:13px;">
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px;">
+                <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; color:#5B6571; text-transform:uppercase; margin-bottom:12px;">대상 장치</div>
+                <div style="display:flex; align-items:center; gap:12px; background:#0C1117; border:1px solid #2E3742; border-radius:9px; padding:12px 14px;">
+                  <span style="width:40px; height:40px; border-radius:9px; background:rgba(0,217,255,0.08); display:flex; align-items:center; justify-content:center; color:#7DD8F0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="12" rx="2"/></svg></span>
+                  <div style="flex:1;"><div style="font-size:13.5px; font-weight:700; color:#F0F5FA;">Crucial MX500 2TB</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace; margin-top:2px;">SN: 2304E6F8A91C · SATA · Disk 2</div></div>
+                  <button style="height:30px; padding:0 12px; border:1px solid #2E3742; border-radius:7px; background:#1A212B; color:#9BA7B4; font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer;">변경</button>
+                </div>
+              </div>
+
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; flex:1;">
+                <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; color:#5B6571; text-transform:uppercase; margin-bottom:12px;">삭제 방식</div>
+                <div style="display:flex; flex-direction:column; gap:9px;">
+                  <div style="display:flex; align-items:center; gap:12px; background:#0C1117; border:1px solid #232A34; border-radius:9px; padding:11px 13px;"><span style="width:16px; height:16px; border-radius:50%; border:2px solid #3A434F;"></span><div style="flex:1;"><div style="font-size:12.5px; font-weight:600; color:#C9D3DE;">Quick Erase</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">파티션 테이블만 삭제 · 빠름 · 낮은 보안</div></div><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">~10초</span></div>
+                  <div style="display:flex; align-items:center; gap:12px; background:#0C1117; border:1px solid #232A34; border-radius:9px; padding:11px 13px;"><span style="width:16px; height:16px; border-radius:50%; border:2px solid #3A434F;"></span><div style="flex:1;"><div style="font-size:12.5px; font-weight:600; color:#C9D3DE;">Zero Fill</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">전체 영역 0x00 덮어쓰기 · 1회</div></div><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">~18분</span></div>
+                  <div style="display:flex; align-items:center; gap:12px; background:rgba(0,217,255,0.06); border:1px solid #00D9FF; border-radius:9px; padding:11px 13px; box-shadow:0 0 0 1px rgba(0,217,255,0.2);"><span style="width:16px; height:16px; border-radius:50%; border:5px solid #00D9FF;"></span><div style="flex:1;"><div style="font-size:12.5px; font-weight:700; color:#F0F5FA;">DoD 5220.22-M</div><div style="font-size:10.5px; color:#8B949E; margin-top:2px;">3-pass 덮어쓰기 (0x00 → 0xFF → Random) · 검증 포함</div></div><span style="font-size:10.5px; color:#00D9FF; font-weight:600; font-family:'IBM Plex Mono',monospace;">~54분</span></div>
+                  <div style="display:flex; align-items:center; gap:12px; background:#0C1117; border:1px solid #232A34; border-radius:9px; padding:11px 13px;"><span style="width:16px; height:16px; border-radius:50%; border:2px solid #3A434F;"></span><div style="flex:1;"><div style="font-size:12.5px; font-weight:600; color:#C9D3DE;">Gutmann</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">35-pass 패턴 덮어쓰기 · 최고 보안</div></div><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">~9시간</span></div>
+                  <div style="display:flex; align-items:center; gap:12px; background:#0C1117; border:1px solid #232A34; border-radius:9px; padding:11px 13px;"><span style="width:16px; height:16px; border-radius:50%; border:2px solid #3A434F;"></span><div style="flex:1;"><div style="font-size:12.5px; font-weight:600; color:#C9D3DE;">ATA Secure Erase</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">하드웨어 기반 삭제 명령 · SSD 권장</div></div><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">~2분</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="width:380px; min-width:380px; display:flex; flex-direction:column; gap:13px;">
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:13px;"><span style="width:8px;height:8px;border-radius:50%;background:#00D9FF;box-shadow:0 0 8px #00D9FF;animation:dgpulse 1.4s infinite;"></span><span style="font-size:13px; font-weight:700; color:#F0F5FA;">진행중 — DoD 5220.22-M</span></div>
+                <div style="display:flex; align-items:center; justify-content:center; padding:8px 0 14px;">
+                  <div style="width:150px; height:150px; border-radius:50%; background:conic-gradient(#00D9FF 0% 68%, #232A34 68% 100%); display:flex; align-items:center; justify-content:center;">
+                    <div style="width:118px; height:118px; border-radius:50%; background:#161B22; display:flex; flex-direction:column; align-items:center; justify-content:center;"><span style="font-size:34px; font-weight:700; color:#F0F5FA; font-family:'IBM Plex Mono',monospace; line-height:1;">68<span style="font-size:16px; color:#6E7681;">%</span></span><span style="font-size:10px; color:#6E7681; letter-spacing:0.08em; margin-top:4px;">PASS 2 / 3</span></div>
+                  </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+                  <div style="background:#0C1117; border:1px solid #1F2630; border-radius:8px; padding:10px;"><div style="font-size:10px; color:#6E7681;">처리량</div><div style="font-size:14px; font-weight:700; color:#00D9FF; font-family:'IBM Plex Mono',monospace; margin-top:3px;">1.92 GB/s</div></div>
+                  <div style="background:#0C1117; border:1px solid #1F2630; border-radius:8px; padding:10px;"><div style="font-size:10px; color:#6E7681;">남은 시간</div><div style="font-size:14px; font-weight:700; color:#E6EDF3; font-family:'IBM Plex Mono',monospace; margin-top:3px;">04:12</div></div>
+                  <div style="background:#0C1117; border:1px solid #1F2630; border-radius:8px; padding:10px;"><div style="font-size:10px; color:#6E7681;">처리량 누계</div><div style="font-size:14px; font-weight:700; color:#E6EDF3; font-family:'IBM Plex Mono',monospace; margin-top:3px;">1.36 TB</div></div>
+                  <div style="background:#0C1117; border:1px solid #1F2630; border-radius:8px; padding:10px;"><div style="font-size:10px; color:#6E7681;">오류</div><div style="font-size:14px; font-weight:700; color:#00C853; font-family:'IBM Plex Mono',monospace; margin-top:3px;">0</div></div>
+                </div>
+              </div>
+
+              <div style="background:rgba(255,82,82,0.05); border:1px solid rgba(255,82,82,0.25); border-radius:11px; padding:16px; flex:1; display:flex; flex-direction:column;">
+                <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; color:#FF7B7B; text-transform:uppercase; margin-bottom:11px;">2단계 확인</div>
+                <div style="font-size:11.5px; color:#C9A0A0; line-height:1.5; margin-bottom:12px;">시작하려면 시리얼 번호 마지막 4자리와 <span style="color:#FF9B9B; font-weight:700; font-family:'IBM Plex Mono',monospace;">ERASE</span>를 입력하세요.</div>
+                <div style="margin-bottom:10px;"><div style="font-size:10.5px; color:#8B949E; margin-bottom:6px;">시리얼 확인 (····A91C)</div><div style="height:36px; background:#0C1117; border:1px solid #2E3742; border-radius:8px; display:flex; align-items:center; padding:0 12px; font-size:13px; color:#C9D3DE; font-family:'IBM Plex Mono',monospace; letter-spacing:0.15em;">A91C</div></div>
+                <div style="margin-bottom:14px;"><div style="font-size:10.5px; color:#8B949E; margin-bottom:6px;">확인 문구</div><div style="height:36px; background:#0C1117; border:1px solid rgba(255,82,82,0.4); border-radius:8px; display:flex; align-items:center; padding:0 12px; font-size:13px; color:#FF7B7B; font-family:'IBM Plex Mono',monospace; letter-spacing:0.18em;">ERASE<span style="width:1.5px;height:17px;background:#FF5252;margin-left:3px;animation:dgblink 1s step-end infinite;"></span></div></div>
+                <button style="margin-top:auto; height:44px; border:none; border-radius:9px; background:linear-gradient(180deg,#FF5252,#E03A3A); color:#fff; font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer; box-shadow:0 4px 16px rgba(255,82,82,0.3); display:flex; align-items:center; justify-content:center; gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>영구 삭제 실행</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">06</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">NVMe Center</span>
+      <span style="font-size:13px; color:#8C867C;">— 컨트롤러 정보 · Namespace · NVMe 전용 Sanitize</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="NVMe 센터" subtitle="컨트롤러 및 네임스페이스 관리" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="nvme" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; padding:20px 22px; overflow:hidden; display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; align-items:center; gap:12px; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:14px 16px;">
+            <span style="width:44px; height:44px; border-radius:10px; background:rgba(0,217,255,0.1); display:flex; align-items:center; justify-content:center; color:#00D9FF;"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></span>
+            <div style="flex:1;"><div style="font-size:15px; font-weight:700; color:#F0F5FA;">Samsung 990 PRO · nvme0</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace; margin-top:2px;">PCIe 4.0 ×4 · NVMe 2.0 · 1 Namespace · FW 4B2QJXD7</div></div>
+            <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#00C853; background:rgba(0,200,83,0.1); border:1px solid rgba(0,200,83,0.28); padding:5px 11px; border-radius:7px;"><span style="width:6px;height:6px;border-radius:50%;background:#00C853;"></span>Optimal</span>
+          </div>
+
+          <div style="display:flex; gap:14px; flex:1; min-height:0;">
+            <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px;">
+                <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:14px;">컨트롤러 정보</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:11px 26px;">
+                  <div style="display:flex; justify-content:space-between; border-bottom:1px solid #1A212B; padding-bottom:9px;"><span style="font-size:11.5px; color:#8B949E;">Model</span><span style="font-size:11.5px; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">990 PRO 2TB</span></div>
+                  <div style="display:flex; justify-content:space-between; border-bottom:1px solid #1A212B; padding-bottom:9px;"><span style="font-size:11.5px; color:#8B949E;">PCI Vendor</span><span style="font-size:11.5px; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">0x144D</span></div>
+                  <div style="display:flex; justify-content:space-between; border-bottom:1px solid #1A212B; padding-bottom:9px;"><span style="font-size:11.5px; color:#8B949E;">IEEE OUI</span><span style="font-size:11.5px; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">00:25:38</span></div>
+                  <div style="display:flex; justify-content:space-between; border-bottom:1px solid #1A212B; padding-bottom:9px;"><span style="font-size:11.5px; color:#8B949E;">Max Queue</span><span style="font-size:11.5px; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">128 / 32K</span></div>
+                  <div style="display:flex; justify-content:space-between; border-bottom:1px solid #1A212B; padding-bottom:9px;"><span style="font-size:11.5px; color:#8B949E;">Link Speed</span><span style="font-size:11.5px; color:#00D9FF; font-family:'IBM Plex Mono',monospace;">16 GT/s ×4</span></div>
+                  <div style="display:flex; justify-content:space-between; border-bottom:1px solid #1A212B; padding-bottom:9px;"><span style="font-size:11.5px; color:#8B949E;">LBA Format</span><span style="font-size:11.5px; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">512B / 0</span></div>
+                </div>
+              </div>
+
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; flex:1;">
+                <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:14px;">Namespace</div>
+                <div style="display:grid; grid-template-columns:60px 1fr 110px 90px 80px; padding:0 4px 9px; border-bottom:1px solid #1F2630; font-size:10.5px; font-weight:600; letter-spacing:0.05em; color:#5B6571; text-transform:uppercase;"><span>NSID</span><span>NGUID</span><span>용량</span><span>사용</span><span>상태</span></div>
+                <div style="display:grid; grid-template-columns:60px 1fr 110px 90px 80px; align-items:center; padding:13px 4px; border-bottom:1px solid #161D26;"><span style="font-size:12px; color:#00D9FF; font-family:'IBM Plex Mono',monospace; font-weight:600;">1</span><span style="font-size:11.5px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">B4D2...8A91</span><span style="font-size:11.5px; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">2.00 TB</span><span style="font-size:11.5px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">71%</span><span style="font-size:11px; font-weight:600; color:#00C853;">Active</span></div>
+                <div style="display:flex; gap:9px; margin-top:16px;">
+                  <button style="height:34px; padding:0 14px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;">Namespace 생성</button>
+                  <button style="height:34px; padding:0 14px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;">Format NVM</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="width:360px; min-width:360px; display:flex; flex-direction:column; gap:12px;">
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px;">
+                <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:13px;">Health Log (0x02)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+                  <div style="background:#0C1117; border:1px solid #1F2630; border-radius:8px; padding:11px;"><div style="font-size:10px; color:#6E7681;">온도</div><div style="font-size:16px; font-weight:700; color:#FFB300; font-family:'IBM Plex Mono',monospace; margin-top:3px;">48 °C</div></div>
+                  <div style="background:#0C1117; border:1px solid #1F2630; border-radius:8px; padding:11px;"><div style="font-size:10px; color:#6E7681;">Available Spare</div><div style="font-size:16px; font-weight:700; color:#00C853; font-family:'IBM Plex Mono',monospace; margin-top:3px;">100%</div></div>
+                  <div style="background:#0C1117; border:1px solid #1F2630; border-radius:8px; padding:11px;"><div style="font-size:10px; color:#6E7681;">Used</div><div style="font-size:16px; font-weight:700; color:#00C853; font-family:'IBM Plex Mono',monospace; margin-top:3px;">1%</div></div>
+                  <div style="background:#0C1117; border:1px solid #1F2630; border-radius:8px; padding:11px;"><div style="font-size:10px; color:#6E7681;">Media Errors</div><div style="font-size:16px; font-weight:700; color:#00C853; font-family:'IBM Plex Mono',monospace; margin-top:3px;">0</div></div>
+                </div>
+              </div>
+
+              <div style="background:rgba(255,82,82,0.05); border:1px solid rgba(255,82,82,0.22); border-radius:11px; padding:16px; flex:1; display:flex; flex-direction:column;">
+                <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; color:#FF7B7B; text-transform:uppercase; margin-bottom:12px;">NVMe Sanitize</div>
+                <div style="display:flex; flex-direction:column; gap:9px;">
+                  <div style="background:rgba(0,217,255,0.06); border:1px solid #00D9FF; border-radius:9px; padding:11px 13px; box-shadow:0 0 0 1px rgba(0,217,255,0.2);"><div style="display:flex; align-items:center; gap:10px;"><span style="width:14px;height:14px;border-radius:50%;border:4px solid #00D9FF;"></span><span style="font-size:12.5px; font-weight:700; color:#F0F5FA;">Crypto Erase</span><span style="margin-left:auto; font-size:10.5px; color:#00D9FF; font-family:'IBM Plex Mono',monospace;">~3초</span></div><div style="font-size:10.5px; color:#8B949E; margin-top:6px; padding-left:24px;">암호화 키 즉시 폐기 · 데이터 복구 불가</div></div>
+                  <div style="background:#0C1117; border:1px solid #232A34; border-radius:9px; padding:11px 13px;"><div style="display:flex; align-items:center; gap:10px;"><span style="width:14px;height:14px;border-radius:50%;border:2px solid #3A434F;"></span><span style="font-size:12.5px; font-weight:600; color:#C9D3DE;">Block Erase</span><span style="margin-left:auto; font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">~30초</span></div><div style="font-size:10.5px; color:#6E7681; margin-top:6px; padding-left:24px;">모든 블록 물리적 삭제</div></div>
+                  <div style="background:#0C1117; border:1px solid #232A34; border-radius:9px; padding:11px 13px;"><div style="display:flex; align-items:center; gap:10px;"><span style="width:14px;height:14px;border-radius:50%;border:2px solid #3A434F;"></span><span style="font-size:12.5px; font-weight:600; color:#C9D3DE;">Overwrite</span><span style="margin-left:auto; font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">~12분</span></div><div style="font-size:10.5px; color:#6E7681; margin-top:6px; padding-left:24px;">패턴 덮어쓰기</div></div>
+                </div>
+                <button style="margin-top:auto; height:42px; border:none; border-radius:9px; background:linear-gradient(180deg,#FF5252,#E03A3A); color:#fff; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; box-shadow:0 4px 16px rgba(255,82,82,0.28);">Sanitize 실행</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">07</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">SSD Toolbox</span>
+      <span style="font-size:13px; color:#8C867C;">— 수명 · TRIM · Over-Provisioning · 펌웨어</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="SSD 도구함" subtitle="수명 최적화 및 펌웨어" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="ssd" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; padding:20px 22px; overflow:hidden; display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; gap:14px;">
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; display:flex; align-items:center; gap:18px;">
+              <div style="width:108px; height:108px; border-radius:50%; background:conic-gradient(#00C853 0% 99%, #232A34 99% 100%); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><div style="width:84px; height:84px; border-radius:50%; background:#161B22; display:flex; flex-direction:column; align-items:center; justify-content:center;"><span style="font-size:28px; font-weight:700; color:#F0F5FA; font-family:'IBM Plex Mono',monospace; line-height:1;">99%</span><span style="font-size:9px; color:#6E7681; margin-top:3px;">LIFE LEFT</span></div></div>
+              <div style="flex:1;"><div style="font-size:14px; font-weight:700; color:#F0F5FA;">예상 잔여 수명</div><div style="font-size:11.5px; color:#8B949E; margin-top:4px; line-height:1.5;">현재 쓰기 속도 기준 약 <span style="color:#00C853; font-weight:600;">8.4년</span> 사용 가능. 총 42.7 TB 쓰기 / TBW 1,200 TB.</div><div style="height:7px; border-radius:5px; background:#0C1117; margin-top:11px; overflow:hidden;"><div style="width:4%; height:100%; background:linear-gradient(90deg,#00C853,#00A040);"></div></div><div style="font-size:10.5px; color:#6E7681; margin-top:6px; font-family:'IBM Plex Mono',monospace;">42.7 / 1,200 TBW 소모 (3.6%)</div></div>
+            </div>
+            <div style="width:300px; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px;">
+              <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:13px;">Over-Provisioning</div>
+              <div style="display:flex; align-items:baseline; gap:8px; margin-bottom:11px;"><span style="font-size:26px; font-weight:700; color:#00D9FF; font-family:'IBM Plex Mono',monospace;">10%</span><span style="font-size:11.5px; color:#6E7681;">예약 (200 GB)</span></div>
+              <div style="display:flex; height:14px; border-radius:5px; overflow:hidden; border:1px solid #2A323D;"><div style="width:90%; background:#00D9FF;"></div><div style="width:10%; background:#3A434F;"></div></div>
+              <div style="font-size:11px; color:#8B949E; margin-top:11px; line-height:1.5;">예약 공간을 늘리면 쓰기 수명과 일관된 성능이 향상됩니다.</div>
+              <button style="width:100%; height:34px; margin-top:12px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;">OP 조정</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px; flex:1; min-height:0;">
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px;">
+              <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:14px;">최적화 도구</div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; align-items:center; gap:13px; background:#0C1117; border:1px solid #232A34; border-radius:10px; padding:13px;"><span style="width:36px; height:36px; border-radius:9px; background:rgba(0,217,255,0.1); display:flex; align-items:center; justify-content:center; color:#00D9FF;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span><div style="flex:1;"><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">TRIM 실행</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">미사용 블록 정리 · 마지막 실행 2시간 전</div></div><span style="display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; color:#00C853;"><span style="width:6px;height:6px;border-radius:50%;background:#00C853;"></span>자동</span></div>
+                <div style="display:flex; align-items:center; gap:13px; background:#0C1117; border:1px solid #232A34; border-radius:10px; padding:13px;"><span style="width:36px; height:36px; border-radius:9px; background:rgba(0,217,255,0.1); display:flex; align-items:center; justify-content:center; color:#00D9FF;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-6.2-8.5"/><polyline points="21 3 21 9 15 9"/></svg></span><div style="flex:1;"><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">Garbage Collection</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">백그라운드 블록 회수 강제 실행</div></div><button style="height:30px; padding:0 13px; border:1px solid #2E3742; border-radius:7px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer;">실행</button></div>
+                <div style="display:flex; align-items:center; gap:13px; background:#0C1117; border:1px solid #232A34; border-radius:10px; padding:13px;"><span style="width:36px; height:36px; border-radius:9px; background:rgba(0,217,255,0.1); display:flex; align-items:center; justify-content:center; color:#00D9FF;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6"/></svg></span><div style="flex:1;"><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">쓰기 캐시</div><div style="font-size:10.5px; color:#6E7681; margin-top:2px;">DRAM 캐시 정책 · 활성화됨</div></div><span style="width:38px; height:21px; border-radius:11px; background:#00D9FF; position:relative;"><span style="position:absolute; top:2px; right:2px; width:17px; height:17px; border-radius:50%; background:#04222B;"></span></span></div>
+              </div>
+            </div>
+
+            <div style="width:360px; min-width:360px; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; display:flex; flex-direction:column;">
+              <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:14px;">펌웨어 업데이트</div>
+              <div style="background:#0C1117; border:1px solid #232A34; border-radius:10px; padding:14px; margin-bottom:11px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:9px;"><span style="font-size:11px; color:#8B949E;">현재 버전</span><span style="font-size:11.5px; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">4B2QJXD7</span></div>
+                <div style="display:flex; justify-content:space-between;"><span style="font-size:11px; color:#8B949E;">최신 버전</span><span style="font-size:11.5px; color:#00C853; font-family:'IBM Plex Mono',monospace;">4B2QJXD7</span></div>
+              </div>
+              <div style="display:flex; align-items:center; gap:9px; background:rgba(0,200,83,0.06); border:1px solid rgba(0,200,83,0.22); border-radius:10px; padding:12px;"><span style="color:#00C853;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span><span style="font-size:12px; color:#6FE29A; font-weight:600;">최신 펌웨어 사용중</span></div>
+              <div style="margin-top:auto; padding-top:14px;">
+                <div style="font-size:11px; color:#6E7681; line-height:1.5; margin-bottom:11px;">펌웨어 업데이트 전 중요 데이터를 백업하세요. 업데이트 중 전원을 차단하지 마세요.</div>
+                <button style="width:100%; height:38px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#9BA7B4; font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer;">업데이트 확인</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">08</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">SMART Monitor</span>
+      <span style="font-size:13px; color:#8C867C;">— 속성 테이블 · 온도 추이 · 고장 예측</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="SMART 모니터" subtitle="Self-Monitoring 진단 분석" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="smart" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; padding:20px 22px; overflow:hidden; display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; gap:14px;">
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:15px; display:flex; align-items:center; gap:13px;"><span style="width:40px; height:40px; border-radius:9px; background:rgba(0,200,83,0.1); display:flex; align-items:center; justify-content:center; color:#00C853;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span><div><div style="font-size:11px; color:#6E7681;">전체 판정</div><div style="font-size:15px; font-weight:700; color:#00C853;">PASSED</div></div></div>
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:15px; display:flex; align-items:center; gap:13px;"><span style="width:40px; height:40px; border-radius:9px; background:rgba(255,179,0,0.1); display:flex; align-items:center; justify-content:center; color:#FFB300;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg></span><div><div style="font-size:11px; color:#6E7681;">현재 온도</div><div style="font-size:15px; font-weight:700; color:#FFB300; font-family:'IBM Plex Mono',monospace;">48 °C</div></div></div>
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:15px; display:flex; align-items:center; gap:13px;"><span style="width:40px; height:40px; border-radius:9px; background:rgba(0,217,255,0.1); display:flex; align-items:center; justify-content:center; color:#00D9FF;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><div><div style="font-size:11px; color:#6E7681;">전원 인가</div><div style="font-size:15px; font-weight:700; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">1,284 h</div></div></div>
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:15px; display:flex; align-items:center; gap:13px;"><span style="width:40px; height:40px; border-radius:9px; background:rgba(0,200,83,0.1); display:flex; align-items:center; justify-content:center; color:#00C853;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span><div><div style="font-size:11px; color:#6E7681;">예측 위험도</div><div style="font-size:15px; font-weight:700; color:#00C853;">낮음</div></div></div>
+          </div>
+
+          <div style="display:flex; gap:14px; flex:1; min-height:0;">
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; display:flex; flex-direction:column; min-height:0;">
+              <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:13px;">SMART 속성</div>
+              <div style="display:grid; grid-template-columns:48px 1fr 70px 70px 70px 60px; padding:0 6px 9px; border-bottom:1px solid #1F2630; font-size:10px; font-weight:600; letter-spacing:0.04em; color:#5B6571; text-transform:uppercase;"><span>ID</span><span>속성</span><span>Cur</span><span>Wst</span><span>Thr</span><span>판정</span></div>
+              <div style="display:flex; flex-direction:column; overflow:hidden;">
+                <div style="display:grid; grid-template-columns:48px 1fr 70px 70px 70px 60px; align-items:center; padding:10px 6px; border-bottom:1px solid #161D26;"><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">05</span><span style="font-size:12px; color:#E6EDF3;">Reallocated Sectors</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">100</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">100</span><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">10</span><span style="font-size:11px; color:#00C853; font-weight:600;">OK</span></div>
+                <div style="display:grid; grid-template-columns:48px 1fr 70px 70px 70px 60px; align-items:center; padding:10px 6px; border-bottom:1px solid #161D26;"><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">09</span><span style="font-size:12px; color:#E6EDF3;">Power-On Hours</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">99</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">99</span><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">0</span><span style="font-size:11px; color:#00C853; font-weight:600;">OK</span></div>
+                <div style="display:grid; grid-template-columns:48px 1fr 70px 70px 70px 60px; align-items:center; padding:10px 6px; border-bottom:1px solid #161D26;"><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">0C</span><span style="font-size:12px; color:#E6EDF3;">Power Cycle Count</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">99</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">99</span><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">0</span><span style="font-size:11px; color:#00C853; font-weight:600;">OK</span></div>
+                <div style="display:grid; grid-template-columns:48px 1fr 70px 70px 70px 60px; align-items:center; padding:10px 6px; border-bottom:1px solid #161D26; background:rgba(255,179,0,0.04);"><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">C2</span><span style="font-size:12px; color:#FFD166;">Temperature</span><span style="font-size:11px; color:#FFB300; font-family:'IBM Plex Mono',monospace;">52</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">48</span><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">0</span><span style="font-size:11px; color:#FFB300; font-weight:600;">주의</span></div>
+                <div style="display:grid; grid-template-columns:48px 1fr 70px 70px 70px 60px; align-items:center; padding:10px 6px; border-bottom:1px solid #161D26;"><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">C5</span><span style="font-size:12px; color:#E6EDF3;">Current Pending</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">100</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">100</span><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">0</span><span style="font-size:11px; color:#00C853; font-weight:600;">OK</span></div>
+                <div style="display:grid; grid-template-columns:48px 1fr 70px 70px 70px 60px; align-items:center; padding:10px 6px; border-bottom:1px solid #161D26;"><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">E7</span><span style="font-size:12px; color:#E6EDF3;">SSD Life Left</span><span style="font-size:11px; color:#00C853; font-family:'IBM Plex Mono',monospace;">99</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">99</span><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">10</span><span style="font-size:11px; color:#00C853; font-weight:600;">OK</span></div>
+                <div style="display:grid; grid-template-columns:48px 1fr 70px 70px 70px 60px; align-items:center; padding:10px 6px;"><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">F1</span><span style="font-size:12px; color:#E6EDF3;">Total LBA Written</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">99</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">99</span><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">0</span><span style="font-size:11px; color:#00C853; font-weight:600;">OK</span></div>
+              </div>
+            </div>
+
+            <div style="width:340px; min-width:340px; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; display:flex; flex-direction:column;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;"><span style="font-size:12.5px; font-weight:600; color:#C9D3DE;">온도 추이</span><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">24h</span></div>
+              <div style="position:relative; height:150px; display:flex; align-items:flex-end; gap:4px; padding-bottom:18px; border-bottom:1px solid #1F2630;">
+                <div style="position:absolute; left:0; right:0; top:38%; border-top:1px dashed rgba(255,82,82,0.3);"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:3px 3px 0 0; height:52%;"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:3px 3px 0 0; height:48%;"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:3px 3px 0 0; height:58%;"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#FFB300,#E08600); border-radius:3px 3px 0 0; height:72%;"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#FFB300,#E08600); border-radius:3px 3px 0 0; height:68%;"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:3px 3px 0 0; height:54%;"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:3px 3px 0 0; height:50%;"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:3px 3px 0 0; height:60%;"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#FFB300,#E08600); border-radius:3px 3px 0 0; height:78%;"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#FFB300,#E08600); border-radius:3px 3px 0 0; height:70%;"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:3px 3px 0 0; height:56%;"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:3px 3px 0 0; height:52%;"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-top:7px;"><span style="font-size:10px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">-24h</span><span style="font-size:10px; color:#FF7B7B; font-family:'IBM Plex Mono',monospace;">임계 60°C</span><span style="font-size:10px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">now</span></div>
+              <div style="margin-top:auto; padding-top:16px;">
+                <div style="display:flex; justify-content:space-between; padding:9px 0; border-top:1px solid #1F2630;"><span style="font-size:11.5px; color:#8B949E;">최저 / 평균 / 최고</span><span style="font-size:11.5px; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">38 / 47 / 56 °C</span></div>
+                <button style="width:100%; height:36px; margin-top:8px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;">전체 SMART 테스트</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">09</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">Benchmark Lab</span>
+      <span style="font-size:13px; color:#8C867C;">— Sequential · Random · IOPS · 지연시간</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="벤치마크 랩" subtitle="저장장치 성능 측정" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="bench" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; padding:20px 22px; overflow:hidden; display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; gap:14px;">
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:15px 17px; flex:1; text-align:center;"><div style="font-size:10.5px; color:#6E7681; letter-spacing:0.06em;">SEQ READ</div><div style="font-size:28px; font-weight:700; color:#00D9FF; font-family:'IBM Plex Mono',monospace; margin-top:5px; line-height:1;">7,452</div><div style="font-size:10.5px; color:#6E7681; margin-top:5px;">MB/s</div></div>
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:15px 17px; flex:1; text-align:center;"><div style="font-size:10.5px; color:#6E7681; letter-spacing:0.06em;">SEQ WRITE</div><div style="font-size:28px; font-weight:700; color:#00D9FF; font-family:'IBM Plex Mono',monospace; margin-top:5px; line-height:1;">6,891</div><div style="font-size:10.5px; color:#6E7681; margin-top:5px;">MB/s</div></div>
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:15px 17px; flex:1; text-align:center;"><div style="font-size:10.5px; color:#6E7681; letter-spacing:0.06em;">RAND 4K READ</div><div style="font-size:28px; font-weight:700; color:#E6EDF3; font-family:'IBM Plex Mono',monospace; margin-top:5px; line-height:1;">82</div><div style="font-size:10.5px; color:#6E7681; margin-top:5px;">MB/s · 21K IOPS</div></div>
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:15px 17px; flex:1; text-align:center;"><div style="font-size:10.5px; color:#6E7681; letter-spacing:0.06em;">RAND 4K WRITE</div><div style="font-size:28px; font-weight:700; color:#E6EDF3; font-family:'IBM Plex Mono',monospace; margin-top:5px; line-height:1;">241</div><div style="font-size:10.5px; color:#6E7681; margin-top:5px;">MB/s · 62K IOPS</div></div>
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:15px 17px; flex:1; text-align:center;"><div style="font-size:10.5px; color:#6E7681; letter-spacing:0.06em;">LATENCY</div><div style="font-size:28px; font-weight:700; color:#00C853; font-family:'IBM Plex Mono',monospace; margin-top:5px; line-height:1;">0.04</div><div style="font-size:10.5px; color:#6E7681; margin-top:5px;">ms avg</div></div>
+          </div>
+
+          <div style="display:flex; gap:14px; flex:1; min-height:0;">
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; display:flex; flex-direction:column;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><span style="font-size:12.5px; font-weight:600; color:#C9D3DE;">실시간 처리량</span><span style="display:inline-flex; align-items:center; gap:6px; font-size:11px; color:#00D9FF;"><span style="width:7px;height:7px;border-radius:50%;background:#00D9FF;animation:dgpulse 1.2s infinite;"></span>측정중 · Seq Read</span></div>
+              <div style="flex:1; position:relative; display:flex; align-items:flex-end; gap:3px; padding:14px 0;">
+                <div style="position:absolute; left:0; right:0; top:14px; border-top:1px solid #1A212B;"></div>
+                <div style="position:absolute; left:0; right:0; top:50%; border-top:1px solid #1A212B;"></div>
+                <div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:62%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:78%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:71%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:88%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:82%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:91%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:85%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:94%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:89%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:96%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:90%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:93%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:87%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:92%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:84%;"></div><div style="flex:1; background:linear-gradient(180deg,#00D9FF,#0090C8); border-radius:2px; height:79%;"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; padding-top:8px; border-top:1px solid #1F2630;"><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">0 GB</span><span style="font-size:10.5px; color:#00D9FF; font-family:'IBM Plex Mono',monospace;">peak 7.4 GB/s</span><span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">8 GB</span></div>
+            </div>
+
+            <div style="width:330px; min-width:330px; display:flex; flex-direction:column; gap:12px;">
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px;">
+                <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:13px;">테스트 설정</div>
+                <div style="display:flex; flex-direction:column; gap:11px;">
+                  <div><div style="font-size:11px; color:#8B949E; margin-bottom:6px;">테스트 크기</div><div style="display:flex; gap:6px;"><div style="flex:1; height:30px; border-radius:7px; background:#1A212B; border:1px solid #232A34; display:flex; align-items:center; justify-content:center; font-size:11px; color:#8B949E;">1 GB</div><div style="flex:1; height:30px; border-radius:7px; background:rgba(0,217,255,0.1); border:1px solid #00D9FF; display:flex; align-items:center; justify-content:center; font-size:11px; color:#00D9FF; font-weight:600;">8 GB</div><div style="flex:1; height:30px; border-radius:7px; background:#1A212B; border:1px solid #232A34; display:flex; align-items:center; justify-content:center; font-size:11px; color:#8B949E;">32 GB</div></div></div>
+                  <div><div style="font-size:11px; color:#8B949E; margin-bottom:6px;">Queue Depth</div><div style="display:flex; gap:6px;"><div style="flex:1; height:30px; border-radius:7px; background:#1A212B; border:1px solid #232A34; display:flex; align-items:center; justify-content:center; font-size:11px; color:#8B949E;">1</div><div style="flex:1; height:30px; border-radius:7px; background:#1A212B; border:1px solid #232A34; display:flex; align-items:center; justify-content:center; font-size:11px; color:#8B949E;">8</div><div style="flex:1; height:30px; border-radius:7px; background:rgba(0,217,255,0.1); border:1px solid #00D9FF; display:flex; align-items:center; justify-content:center; font-size:11px; color:#00D9FF; font-weight:600;">32</div></div></div>
+                </div>
+              </div>
+              <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; flex:1; display:flex; flex-direction:column;">
+                <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:13px;">장치 비교</div>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  <div><div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span style="font-size:11px; color:#E6EDF3;">990 PRO</span><span style="font-size:11px; color:#00D9FF; font-family:'IBM Plex Mono',monospace;">7,452</span></div><div style="height:7px; border-radius:4px; background:#0C1117;"><div style="width:96%; height:100%; border-radius:4px; background:#00D9FF;"></div></div></div>
+                  <div><div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span style="font-size:11px; color:#C9D3DE;">SN850X</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">6,820</span></div><div style="height:7px; border-radius:4px; background:#0C1117;"><div style="width:88%; height:100%; border-radius:4px; background:#1C6B8A;"></div></div></div>
+                  <div><div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span style="font-size:11px; color:#C9D3DE;">MX500</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">560</span></div><div style="height:7px; border-radius:4px; background:#0C1117;"><div style="width:18%; height:100%; border-radius:4px; background:#3A434F;"></div></div></div>
+                </div>
+                <button style="margin-top:auto; height:40px; border:none; border-radius:9px; background:linear-gradient(180deg,#00D9FF,#00B4E0); color:#04222B; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer;">벤치마크 시작</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">10</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">Partition Manager</span>
+      <span style="font-size:13px; color:#8C867C;">— 파티션 생성 · 크기 조정 · GPT/MBR · 파일시스템</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="파티션 관리" subtitle="볼륨 및 파일시스템" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="partition" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; padding:20px 22px; overflow:hidden; display:flex; flex-direction:column; gap:14px;">
+          <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;"><div style="display:flex; align-items:center; gap:11px;"><span style="font-size:13.5px; font-weight:700; color:#F0F5FA;">Disk 0 · Samsung 990 PRO 2TB</span><span style="font-size:11px; color:#00D9FF; background:rgba(0,217,255,0.1); padding:3px 9px; border-radius:6px; font-family:'IBM Plex Mono',monospace;">GPT</span></div><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">3 partitions · 0 unallocated</span></div>
+            <div style="display:flex; height:62px; border-radius:9px; overflow:hidden; border:1px solid #2A323D;">
+              <div style="width:6%; background:linear-gradient(180deg,#3A434F,#2A323D); display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:2px solid #0C1117;"><span style="font-size:10px; color:#C9D3DE;">EFI</span><span style="font-size:9px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">100M</span></div>
+              <div style="width:62%; background:linear-gradient(180deg,#00D9FF,#0090C8); display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:2px solid #0C1117;"><span style="font-size:11.5px; font-weight:700; color:#04222B;">C: Windows</span><span style="font-size:10px; color:#04222B; font-family:'IBM Plex Mono',monospace;">NTFS · 1.28 TB</span></div>
+              <div style="width:28%; background:linear-gradient(180deg,#1C6B8A,#13495E); display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:2px solid #0C1117;"><span style="font-size:11.5px; font-weight:700; color:#D7F2FA;">D: Data</span><span style="font-size:10px; color:#A8DCEC; font-family:'IBM Plex Mono',monospace;">NTFS · 600 GB</span></div>
+              <div style="width:4%; background:repeating-linear-gradient(45deg,#1A212B,#1A212B 5px,#161B22 5px,#161B22 10px); display:flex; align-items:center; justify-content:center;"><span style="font-size:9px; color:#6E7681;">·</span></div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px; flex:1; min-height:0;">
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; display:flex; flex-direction:column;">
+              <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:13px;">볼륨 목록</div>
+              <div style="display:grid; grid-template-columns:60px 1fr 90px 90px 1fr 70px; padding:0 8px 9px; border-bottom:1px solid #1F2630; font-size:10px; font-weight:600; letter-spacing:0.04em; color:#5B6571; text-transform:uppercase;"><span>볼륨</span><span>레이블</span><span>FS</span><span>용량</span><span>사용량</span><span>상태</span></div>
+              <div style="display:grid; grid-template-columns:60px 1fr 90px 90px 1fr 70px; align-items:center; padding:12px 8px; border-bottom:1px solid #161D26;"><span style="font-size:12px; color:#00D9FF; font-weight:700; font-family:'IBM Plex Mono',monospace;">C:</span><span style="font-size:12px; color:#E6EDF3;">Windows</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">NTFS</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">1.28 TB</span><div style="padding-right:14px;"><div style="height:6px; border-radius:4px; background:#0C1117;"><div style="width:82%; height:100%; border-radius:4px; background:#00D9FF;"></div></div></div><span style="font-size:11px; color:#00C853; font-weight:600;">정상</span></div>
+              <div style="display:grid; grid-template-columns:60px 1fr 90px 90px 1fr 70px; align-items:center; padding:12px 8px; border-bottom:1px solid #161D26;"><span style="font-size:12px; color:#7DD8F0; font-weight:700; font-family:'IBM Plex Mono',monospace;">D:</span><span style="font-size:12px; color:#E6EDF3;">Data</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">NTFS</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">600 GB</span><div style="padding-right:14px;"><div style="height:6px; border-radius:4px; background:#0C1117;"><div style="width:34%; height:100%; border-radius:4px; background:#1C6B8A;"></div></div></div><span style="font-size:11px; color:#00C853; font-weight:600;">정상</span></div>
+              <div style="display:grid; grid-template-columns:60px 1fr 90px 90px 1fr 70px; align-items:center; padding:12px 8px;"><span style="font-size:12px; color:#9BA7B4; font-weight:700; font-family:'IBM Plex Mono',monospace;">—</span><span style="font-size:12px; color:#8B949E;">EFI System</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">FAT32</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">100 MB</span><div style="padding-right:14px;"><div style="height:6px; border-radius:4px; background:#0C1117;"><div style="width:48%; height:100%; border-radius:4px; background:#3A434F;"></div></div></div><span style="font-size:11px; color:#9BA7B4; font-weight:600;">숨김</span></div>
+            </div>
+
+            <div style="width:320px; min-width:320px; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; display:flex; flex-direction:column;">
+              <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:13px;">작업 — D: Data</div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <button style="display:flex; align-items:center; gap:11px; height:42px; padding:0 13px; border:1px solid #232A34; border-radius:9px; background:#0C1117; color:#E6EDF3; font-family:inherit; font-size:12.5px; font-weight:500; cursor:pointer; text-align:left;"><span style="color:#00D9FF;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>크기 조정 / 이동</button>
+                <button style="display:flex; align-items:center; gap:11px; height:42px; padding:0 13px; border:1px solid #232A34; border-radius:9px; background:#0C1117; color:#E6EDF3; font-family:inherit; font-size:12.5px; font-weight:500; cursor:pointer; text-align:left;"><span style="color:#00D9FF;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></span>새 파티션 생성</button>
+                <button style="display:flex; align-items:center; gap:11px; height:42px; padding:0 13px; border:1px solid #232A34; border-radius:9px; background:#0C1117; color:#E6EDF3; font-family:inherit; font-size:12.5px; font-weight:500; cursor:pointer; text-align:left;"><span style="color:#00D9FF;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>포맷</button>
+                <button style="display:flex; align-items:center; gap:11px; height:42px; padding:0 13px; border:1px solid #232A34; border-radius:9px; background:#0C1117; color:#E6EDF3; font-family:inherit; font-size:12.5px; font-weight:500; cursor:pointer; text-align:left;"><span style="color:#00D9FF;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></span>드라이브 문자 변경</button>
+                <button style="display:flex; align-items:center; gap:11px; height:42px; padding:0 13px; border:1px solid rgba(255,82,82,0.3); border-radius:9px; background:rgba(255,82,82,0.06); color:#FF7B7B; font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer; text-align:left;"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></span>볼륨 삭제</button>
+              </div>
+              <div style="margin-top:auto; padding-top:13px; border-top:1px solid #1F2630;"><div style="display:flex; align-items:center; gap:9px; background:rgba(255,179,0,0.06); border:1px solid rgba(255,179,0,0.22); border-radius:9px; padding:11px;"><span style="color:#FFB300;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span style="font-size:11px; color:#C9A86A; line-height:1.4;">파티션 작업 전 데이터를 백업하세요.</span></div></div>
+            </div>
+          </div>
+        </main>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">11</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">Clone Center</span>
+      <span style="font-size:13px; color:#8C867C;">— 디스크 복제 · 이미지 백업 / 복원</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="복제 센터" subtitle="디스크 복제 및 이미지 백업" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="clone" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; padding:20px 22px; overflow:hidden; display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; gap:10px;">
+            <div style="display:flex; align-items:center; gap:8px; height:36px; padding:0 16px; background:rgba(0,217,255,0.1); border:1px solid #00D9FF; border-radius:9px;"><span style="color:#00D9FF;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span><span style="font-size:12.5px; font-weight:700; color:#00D9FF;">디스크 복제</span></div>
+            <div style="display:flex; align-items:center; gap:8px; height:36px; padding:0 16px; background:#1A212B; border:1px solid #232A34; border-radius:9px;"><span style="color:#8B949E;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg></span><span style="font-size:12.5px; font-weight:600; color:#8B949E;">이미지 백업</span></div>
+            <div style="display:flex; align-items:center; gap:8px; height:36px; padding:0 16px; background:#1A212B; border:1px solid #232A34; border-radius:9px;"><span style="color:#8B949E;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span><span style="font-size:12.5px; font-weight:600; color:#8B949E;">이미지 복원</span></div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:18px; flex-shrink:0;">
+            <div style="flex:1; background:#161B22; border:1px solid #00D9FF; border-radius:12px; padding:18px; box-shadow:0 0 0 1px rgba(0,217,255,0.18);">
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; color:#00D9FF; text-transform:uppercase; margin-bottom:13px;">원본 (Source)</div>
+              <div style="display:flex; align-items:center; gap:13px;"><span style="width:46px; height:46px; border-radius:10px; background:rgba(0,217,255,0.1); display:flex; align-items:center; justify-content:center; color:#00D9FF;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span><div><div style="font-size:14px; font-weight:700; color:#F0F5FA;">Samsung 990 PRO</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace; margin-top:2px;">2.0 TB · 1.42 TB 사용 · Disk 0</div></div></div>
+            </div>
+            <div style="color:#00D9FF; flex-shrink:0;"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:12px; padding:18px;">
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; color:#5B6571; text-transform:uppercase; margin-bottom:13px;">대상 (Target)</div>
+              <div style="display:flex; align-items:center; gap:13px;"><span style="width:46px; height:46px; border-radius:10px; background:rgba(0,217,255,0.08); display:flex; align-items:center; justify-content:center; color:#7DD8F0;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span><div><div style="font-size:14px; font-weight:700; color:#F0F5FA;">WD Black SN850X</div><div style="font-size:11px; color:#FFB300; font-family:'IBM Plex Mono',monospace; margin-top:2px;">0.5 TB · 용량 부족 경고</div></div></div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px; flex:1; min-height:0;">
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:18px; display:flex; flex-direction:column;">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:15px;"><span style="width:8px;height:8px;border-radius:50%;background:#00D9FF;box-shadow:0 0 8px #00D9FF;animation:dgpulse 1.4s infinite;"></span><span style="font-size:13px; font-weight:700; color:#F0F5FA;">복제 진행중 · Sector-by-Sector</span></div>
+              <div style="margin-bottom:18px;"><div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="font-size:12px; color:#C9D3DE;">전체 진행률</span><span style="font-size:13px; font-weight:700; color:#00D9FF; font-family:'IBM Plex Mono',monospace;">58%</span></div><div style="height:10px; border-radius:6px; background:#0C1117; overflow:hidden;"><div style="width:58%; height:100%; border-radius:6px; background:linear-gradient(90deg,#00D9FF,#0090C8);"></div></div></div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+                <div style="background:#0C1117; border:1px solid #1F2630; border-radius:9px; padding:12px;"><div style="font-size:10px; color:#6E7681;">처리량</div><div style="font-size:16px; font-weight:700; color:#00D9FF; font-family:'IBM Plex Mono',monospace; margin-top:4px;">2.4 GB/s</div></div>
+                <div style="background:#0C1117; border:1px solid #1F2630; border-radius:9px; padding:12px;"><div style="font-size:10px; color:#6E7681;">복사 완료</div><div style="font-size:16px; font-weight:700; color:#E6EDF3; font-family:'IBM Plex Mono',monospace; margin-top:4px;">824 GB</div></div>
+                <div style="background:#0C1117; border:1px solid #1F2630; border-radius:9px; padding:12px;"><div style="font-size:10px; color:#6E7681;">남은 시간</div><div style="font-size:16px; font-weight:700; color:#E6EDF3; font-family:'IBM Plex Mono',monospace; margin-top:4px;">06:48</div></div>
+              </div>
+              <div style="margin-top:16px; background:#0C1117; border:1px solid #1F2630; border-radius:9px; padding:13px; flex:1; overflow:hidden;">
+                <div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace; line-height:1.8;">
+                  <div><span style="color:#00C853;">✓</span> EFI 파티션 복제 완료 (100 MB)</div>
+                  <div><span style="color:#00C853;">✓</span> MSR 예약 파티션 복제 완료</div>
+                  <div><span style="color:#00D9FF;">▶</span> C: Windows 복제중 · 824/1280 GB</div>
+                  <div style="color:#3A434F;">· D: Data 대기중</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="width:300px; min-width:300px; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; display:flex; flex-direction:column;">
+              <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:14px;">복제 옵션</div>
+              <div style="display:flex; flex-direction:column; gap:11px;">
+                <div style="display:flex; align-items:center; justify-content:space-between;"><span style="font-size:12px; color:#E6EDF3;">사용 영역만 복제</span><span style="width:38px; height:21px; border-radius:11px; background:#00D9FF; position:relative;"><span style="position:absolute; top:2px; right:2px; width:17px; height:17px; border-radius:50%; background:#04222B;"></span></span></div>
+                <div style="display:flex; align-items:center; justify-content:space-between;"><span style="font-size:12px; color:#E6EDF3;">SSD 정렬 최적화</span><span style="width:38px; height:21px; border-radius:11px; background:#00D9FF; position:relative;"><span style="position:absolute; top:2px; right:2px; width:17px; height:17px; border-radius:50%; background:#04222B;"></span></span></div>
+                <div style="display:flex; align-items:center; justify-content:space-between;"><span style="font-size:12px; color:#E6EDF3;">파티션 비례 확장</span><span style="width:38px; height:21px; border-radius:11px; background:#00D9FF; position:relative;"><span style="position:absolute; top:2px; right:2px; width:17px; height:17px; border-radius:50%; background:#04222B;"></span></span></div>
+                <div style="display:flex; align-items:center; justify-content:space-between;"><span style="font-size:12px; color:#8B949E;">복제 후 검증</span><span style="width:38px; height:21px; border-radius:11px; background:#2A323D; position:relative;"><span style="position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%; background:#6E7681;"></span></span></div>
+              </div>
+              <div style="margin-top:auto; display:flex; flex-direction:column; gap:8px;">
+                <button style="height:38px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer;">일시정지</button>
+                <button style="height:38px; border:1px solid rgba(255,82,82,0.4); border-radius:8px; background:rgba(255,82,82,0.08); color:#FF7B7B; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;">복제 취소</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">12</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">WinPE Builder</span>
+      <span style="font-size:13px; color:#8C867C;">— 부팅 USB 제작 마법사 (5단계)</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="WinPE 빌더" subtitle="부팅 가능한 복구 USB 제작" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="winpe" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; padding:20px 22px; overflow:hidden; display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; align-items:center; padding:6px 8px;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:7px; width:90px;"><span style="width:34px; height:34px; border-radius:50%; background:#00D9FF; display:flex; align-items:center; justify-content:center; color:#04222B;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span><span style="font-size:11px; font-weight:600; color:#00D9FF;">환경 선택</span></div>
+            <div style="flex:1; height:2px; background:#00D9FF; margin:0 -8px; margin-bottom:23px;"></div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:7px; width:90px;"><span style="width:34px; height:34px; border-radius:50%; background:#00D9FF; display:flex; align-items:center; justify-content:center; color:#04222B;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span><span style="font-size:11px; font-weight:600; color:#00D9FF;">드라이버</span></div>
+            <div style="flex:1; height:2px; background:linear-gradient(90deg,#00D9FF,#2A323D); margin:0 -8px; margin-bottom:23px;"></div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:7px; width:90px;"><span style="width:34px; height:34px; border-radius:50%; background:rgba(0,217,255,0.12); border:2px solid #00D9FF; display:flex; align-items:center; justify-content:center; color:#00D9FF; font-size:13px; font-weight:700; font-family:'IBM Plex Mono',monospace;">3</span><span style="font-size:11px; font-weight:700; color:#F0F5FA;">USB 선택</span></div>
+            <div style="flex:1; height:2px; background:#2A323D; margin:0 -8px; margin-bottom:23px;"></div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:7px; width:90px;"><span style="width:34px; height:34px; border-radius:50%; background:#1A212B; border:2px solid #2A323D; display:flex; align-items:center; justify-content:center; color:#6E7681; font-size:13px; font-weight:700; font-family:'IBM Plex Mono',monospace;">4</span><span style="font-size:11px; font-weight:500; color:#6E7681;">도구 포함</span></div>
+            <div style="flex:1; height:2px; background:#2A323D; margin:0 -8px; margin-bottom:23px;"></div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:7px; width:90px;"><span style="width:34px; height:34px; border-radius:50%; background:#1A212B; border:2px solid #2A323D; display:flex; align-items:center; justify-content:center; color:#6E7681; font-size:13px; font-weight:700; font-family:'IBM Plex Mono',monospace;">5</span><span style="font-size:11px; font-weight:500; color:#6E7681;">제작</span></div>
+          </div>
+
+          <div style="display:flex; gap:14px; flex:1; min-height:0;">
+            <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:18px; display:flex; flex-direction:column;">
+              <div style="font-size:14px; font-weight:700; color:#F0F5FA; margin-bottom:4px;">3단계 · 대상 USB 선택</div>
+              <div style="font-size:11.5px; color:#8B949E; margin-bottom:16px;">부팅 USB를 만들 드라이브를 선택하세요. 선택한 드라이브의 모든 데이터가 삭제됩니다.</div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; align-items:center; gap:13px; background:rgba(0,217,255,0.06); border:1px solid #00D9FF; border-radius:10px; padding:14px; box-shadow:0 0 0 1px rgba(0,217,255,0.18);"><span style="width:18px;height:18px;border-radius:50%;border:5px solid #00D9FF;"></span><span style="width:38px; height:38px; border-radius:9px; background:rgba(0,217,255,0.1); display:flex; align-items:center; justify-content:center; color:#7DD8F0;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="7" r="1"/><path d="M4.7 19.3 19 5M21 3l-3 1 2 2 1-3z"/></svg></span><div style="flex:1;"><div style="font-size:13px; font-weight:700; color:#F0F5FA;">SanDisk Ultra USB 3.2</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace; margin-top:2px;">64 GB · FAT32 · Disk 4</div></div><span style="font-size:11px; color:#FFB300; font-weight:600;">포맷 필요</span></div>
+                <div style="display:flex; align-items:center; gap:13px; background:#0C1117; border:1px solid #232A34; border-radius:10px; padding:14px; opacity:0.55;"><span style="width:18px;height:18px;border-radius:50%;border:2px solid #3A434F;"></span><span style="width:38px; height:38px; border-radius:9px; background:rgba(155,167,180,0.1); display:flex; align-items:center; justify-content:center; color:#9BA7B4;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></span><div style="flex:1;"><div style="font-size:13px; font-weight:600; color:#8B949E;">시스템 디스크 (차단됨)</div><div style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace; margin-top:2px;">선택 불가 · 부팅 드라이브</div></div></div>
+              </div>
+              <div style="margin-top:auto; display:flex; justify-content:space-between; padding-top:16px;">
+                <button style="height:40px; padding:0 22px; border:1px solid #2E3742; border-radius:9px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer;">이전</button>
+                <button style="height:40px; padding:0 26px; border:none; border-radius:9px; background:linear-gradient(180deg,#00D9FF,#00B4E0); color:#04222B; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer;">다음 단계 →</button>
+              </div>
+            </div>
+
+            <div style="width:320px; min-width:320px; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:16px; display:flex; flex-direction:column;">
+              <div style="font-size:12.5px; font-weight:600; color:#C9D3DE; margin-bottom:14px;">제작 요약</div>
+              <div style="display:flex; flex-direction:column; gap:0;">
+                <div style="display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid #1A212B;"><span style="font-size:11.5px; color:#8B949E;">WinPE 버전</span><span style="font-size:11.5px; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">11 24H2 x64</span></div>
+                <div style="display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid #1A212B;"><span style="font-size:11.5px; color:#8B949E;">드라이버 팩</span><span style="font-size:11.5px; color:#00C853;">자동 감지 ✓</span></div>
+                <div style="display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid #1A212B;"><span style="font-size:11.5px; color:#8B949E;">대상 USB</span><span style="font-size:11.5px; color:#E6EDF3;">SanDisk 64GB</span></div>
+                <div style="display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid #1A212B;"><span style="font-size:11.5px; color:#8B949E;">예상 크기</span><span style="font-size:11.5px; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">1.8 GB</span></div>
+                <div style="display:flex; justify-content:space-between; padding:11px 0;"><span style="font-size:11.5px; color:#8B949E;">예상 시간</span><span style="font-size:11.5px; color:#E6EDF3; font-family:'IBM Plex Mono',monospace;">~6분</span></div>
+              </div>
+              <div style="margin-top:auto; padding-top:14px;"><div style="font-size:11px; font-weight:600; color:#5B6571; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:10px;">포함 도구</div><div style="display:flex; flex-wrap:wrap; gap:7px;"><span style="font-size:10.5px; color:#7DD8F0; background:rgba(0,217,255,0.08); border:1px solid rgba(0,217,255,0.2); padding:3px 9px; border-radius:6px;">Secure Erase</span><span style="font-size:10.5px; color:#7DD8F0; background:rgba(0,217,255,0.08); border:1px solid rgba(0,217,255,0.2); padding:3px 9px; border-radius:6px;">Disk Clone</span><span style="font-size:10.5px; color:#7DD8F0; background:rgba(0,217,255,0.08); border:1px solid rgba(0,217,255,0.2); padding:3px 9px; border-radius:6px;">SMART</span><span style="font-size:10.5px; color:#7DD8F0; background:rgba(0,217,255,0.08); border:1px solid rgba(0,217,255,0.2); padding:3px 9px; border-radius:6px;">Partition</span></div></div>
+            </div>
+          </div>
+        </main>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">13</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">Reports & Certificates</span>
+      <span style="font-size:13px; color:#8C867C;">— 삭제 증명서 · 감사 리포트 · PDF/CSV/JSON</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="리포트 / 증명서" subtitle="삭제 증명 및 감사 문서" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="reports" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; padding:20px 22px; overflow:hidden; display:flex; gap:14px;">
+          <div style="flex:1; display:flex; flex-direction:column; gap:13px; min-width:0;">
+            <div style="display:flex; align-items:flex-end; justify-content:space-between;"><div><div style="font-size:16px; font-weight:700; color:#F0F5FA;">발급된 증명서</div><div style="font-size:11.5px; color:#6E7681; margin-top:3px;">총 24건 · 이번 달 7건</div></div><div style="display:flex; gap:7px;"><span style="font-size:11px; color:#C9D3DE; background:#1A212B; border:1px solid #232A34; padding:6px 11px; border-radius:7px;">PDF</span><span style="font-size:11px; color:#8B949E; background:#1A212B; border:1px solid #232A34; padding:6px 11px; border-radius:7px;">CSV</span><span style="font-size:11px; color:#8B949E; background:#1A212B; border:1px solid #232A34; padding:6px 11px; border-radius:7px;">JSON</span></div></div>
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:8px; flex:1; overflow:hidden;">
+              <div style="display:grid; grid-template-columns:1fr 130px 110px 90px 80px; padding:9px 12px; border-bottom:1px solid #1F2630; font-size:10px; font-weight:600; letter-spacing:0.04em; color:#5B6571; text-transform:uppercase;"><span>증명서 · 장치</span><span>방식</span><span>일시</span><span>표준</span><span></span></div>
+              <div style="display:grid; grid-template-columns:1fr 130px 110px 90px 80px; align-items:center; padding:13px 12px; border-bottom:1px solid #161D26; background:rgba(0,217,255,0.04);"><div><div style="font-size:12.5px; font-weight:600; color:#F0F5FA;">CERT-2026-0619-A</div><div style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace; margin-top:2px;">Crucial MX500 2TB</div></div><span style="font-size:11px; color:#9BA7B4;">DoD 5220.22-M</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">06-19 14:08</span><span style="font-size:10.5px; color:#00C853; font-weight:600;">NIST</span><span style="font-size:11px; color:#00D9FF; cursor:pointer; text-align:right;">보기</span></div>
+              <div style="display:grid; grid-template-columns:1fr 130px 110px 90px 80px; align-items:center; padding:13px 12px; border-bottom:1px solid #161D26;"><div><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">CERT-2026-0619-B</div><div style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace; margin-top:2px;">WD SN850X 500GB</div></div><span style="font-size:11px; color:#9BA7B4;">Crypto Erase</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">06-19 13:15</span><span style="font-size:10.5px; color:#00C853; font-weight:600;">NIST</span><span style="font-size:11px; color:#00D9FF; cursor:pointer; text-align:right;">보기</span></div>
+              <div style="display:grid; grid-template-columns:1fr 130px 110px 90px 80px; align-items:center; padding:13px 12px; border-bottom:1px solid #161D26;"><div><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">CERT-2026-0618-C</div><div style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace; margin-top:2px;">Seagate Barracuda 2TB</div></div><span style="font-size:11px; color:#9BA7B4;">Gutmann 35-pass</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">06-18 09:42</span><span style="font-size:10.5px; color:#00C853; font-weight:600;">NIST</span><span style="font-size:11px; color:#00D9FF; cursor:pointer; text-align:right;">보기</span></div>
+              <div style="display:grid; grid-template-columns:1fr 130px 110px 90px 80px; align-items:center; padding:13px 12px; border-bottom:1px solid #161D26;"><div><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">CERT-2026-0617-D</div><div style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace; margin-top:2px;">SanDisk Ultra USB 64GB</div></div><span style="font-size:11px; color:#9BA7B4;">Zero Fill</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">06-17 16:30</span><span style="font-size:10.5px; color:#9BA7B4; font-weight:600;">—</span><span style="font-size:11px; color:#00D9FF; cursor:pointer; text-align:right;">보기</span></div>
+              <div style="display:grid; grid-template-columns:1fr 130px 110px 90px 80px; align-items:center; padding:13px 12px;"><div><div style="font-size:12.5px; font-weight:600; color:#E6EDF3;">CERT-2026-0615-E</div><div style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace; margin-top:2px;">Samsung 870 EVO 1TB</div></div><span style="font-size:11px; color:#9BA7B4;">ATA Secure Erase</span><span style="font-size:11px; color:#9BA7B4; font-family:'IBM Plex Mono',monospace;">06-15 11:20</span><span style="font-size:10.5px; color:#00C853; font-weight:600;">NIST</span><span style="font-size:11px; color:#00D9FF; cursor:pointer; text-align:right;">보기</span></div>
+            </div>
+          </div>
+
+          <div style="width:340px; min-width:340px; display:flex; flex-direction:column; gap:11px;">
+            <div style="font-size:12px; font-weight:600; color:#8C867C; letter-spacing:0.04em;">미리보기 · CERT-2026-0619-A</div>
+            <div style="flex:1; background:#fff; border-radius:10px; padding:22px; overflow:hidden; box-shadow:0 8px 28px rgba(0,0,0,0.4); display:flex; flex-direction:column; color:#1A1A1A;">
+              <div style="display:flex; align-items:center; gap:9px; padding-bottom:14px; border-bottom:2px solid #0E1117;">
+                <div style="width:30px; height:30px; border-radius:7px; background:#0E1117; display:flex; align-items:center; justify-content:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00D9FF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+                <div><div style="font-size:13px; font-weight:700; color:#0E1117;">DiskGuardian Pro</div><div style="font-size:8.5px; color:#888; letter-spacing:0.1em;">CERTIFICATE OF DATA ERASURE</div></div>
+              </div>
+              <div style="text-align:center; padding:16px 0 14px;"><div style="font-size:15px; font-weight:700; color:#0E1117; letter-spacing:0.02em;">데이터 삭제 증명서</div><div style="font-size:9px; color:#999; font-family:'IBM Plex Mono',monospace; margin-top:4px;">CERT-2026-0619-A</div></div>
+              <div style="display:flex; flex-direction:column; gap:0; font-size:10px;">
+                <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #EEE;"><span style="color:#888;">장치</span><span style="color:#1A1A1A; font-weight:600;">Crucial MX500 2TB</span></div>
+                <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #EEE;"><span style="color:#888;">시리얼</span><span style="color:#1A1A1A; font-family:'IBM Plex Mono',monospace;">2304E6F8A91C</span></div>
+                <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #EEE;"><span style="color:#888;">방식</span><span style="color:#1A1A1A; font-weight:600;">DoD 5220.22-M (3-pass)</span></div>
+                <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #EEE;"><span style="color:#888;">검증</span><span style="color:#00A040; font-weight:700;">PASSED · 100%</span></div>
+                <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #EEE;"><span style="color:#888;">표준</span><span style="color:#1A1A1A;">NIST SP 800-88 Rev.1</span></div>
+                <div style="display:flex; justify-content:space-between; padding:7px 0;"><span style="color:#888;">완료 일시</span><span style="color:#1A1A1A; font-family:'IBM Plex Mono',monospace;">2026-06-19 14:08</span></div>
+              </div>
+              <div style="margin-top:auto; padding-top:14px; display:flex; align-items:center; justify-content:space-between;">
+                <div style="width:54px; height:54px; background:repeating-linear-gradient(45deg,#0E1117,#0E1117 2px,#fff 2px,#fff 4px); border-radius:4px;"></div>
+                <div style="text-align:right;"><div style="font-size:8px; color:#999;">SHA-256 서명</div><div style="font-size:8px; color:#1A1A1A; font-family:'IBM Plex Mono',monospace; margin-top:2px;">a3f9...c21e</div><div style="font-size:9px; color:#00A040; font-weight:700; margin-top:5px;">✓ 디지털 서명 유효</div></div>
+              </div>
+            </div>
+            <button style="height:40px; border:none; border-radius:9px; background:linear-gradient(180deg,#00D9FF,#00B4E0); color:#04222B; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#04222B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>PDF 다운로드</button>
+          </div>
+        </main>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">14</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">Logs & Audit</span>
+      <span style="font-size:13px; color:#8C867C;">— 작업 타임라인 · 시스템 로그 · 감사 추적</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="로그 / 감사" subtitle="작업 이력 및 시스템 이벤트" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="logs" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; padding:20px 22px; overflow:hidden; display:flex; flex-direction:column; gap:13px;">
+          <div style="display:flex; gap:9px; align-items:center;">
+            <div style="display:flex; align-items:center; gap:7px; height:34px; padding:0 13px; background:#0C1117; border:1px solid #232C38; border-radius:8px; flex:1; max-width:320px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5B6571" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-3.5-3.5"/></svg><span style="font-size:12px; color:#5B6571;">로그 검색 · 장치 · 작업 유형</span></div>
+            <div style="display:flex; gap:6px; margin-left:auto;">
+              <span style="font-size:11px; color:#00D9FF; background:rgba(0,217,255,0.1); border:1px solid rgba(0,217,255,0.25); padding:7px 12px; border-radius:7px; font-weight:600;">전체</span>
+              <span style="font-size:11px; color:#8B949E; background:#1A212B; border:1px solid #232A34; padding:7px 12px; border-radius:7px;">삭제</span>
+              <span style="font-size:11px; color:#8B949E; background:#1A212B; border:1px solid #232A34; padding:7px 12px; border-radius:7px;">복제</span>
+              <span style="font-size:11px; color:#8B949E; background:#1A212B; border:1px solid #232A34; padding:7px 12px; border-radius:7px;">경고</span>
+            </div>
+            <button style="height:34px; padding:0 13px; border:1px solid #2E3742; border-radius:8px; background:#1A212B; color:#C9D3DE; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>내보내기</button>
+          </div>
+
+          <div style="flex:1; background:#161B22; border:1px solid #232A34; border-radius:11px; padding:18px 20px; overflow:hidden;">
+            <div style="position:relative; padding-left:24px;">
+              <div style="position:absolute; left:5px; top:6px; bottom:0; width:2px; background:#232A34;"></div>
+
+              <div style="position:relative; padding-bottom:18px;"><span style="position:absolute; left:-24px; top:3px; width:12px; height:12px; border-radius:50%; background:#00C853; box-shadow:0 0 0 3px rgba(0,200,83,0.15);"></span><div style="display:flex; align-items:center; gap:10px;"><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">14:08:22</span><span style="font-size:10px; font-weight:600; color:#00C853; background:rgba(0,200,83,0.1); padding:2px 8px; border-radius:5px;">ERASE</span><span style="font-size:12.5px; font-weight:600; color:#E6EDF3;">보안 삭제 완료</span></div><div style="font-size:11.5px; color:#8B949E; margin-top:5px; line-height:1.5;">Crucial MX500 2TB · DoD 5220.22-M 3-pass · 검증 PASSED · 증명서 CERT-2026-0619-A 발급</div></div>
+
+              <div style="position:relative; padding-bottom:18px;"><span style="position:absolute; left:-24px; top:3px; width:12px; height:12px; border-radius:50%; background:#00D9FF; box-shadow:0 0 0 3px rgba(0,217,255,0.15);"></span><div style="display:flex; align-items:center; gap:10px;"><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">13:42:05</span><span style="font-size:10px; font-weight:600; color:#00D9FF; background:rgba(0,217,255,0.1); padding:2px 8px; border-radius:5px;">CLONE</span><span style="font-size:12.5px; font-weight:600; color:#E6EDF3;">디스크 복제 완료</span></div><div style="font-size:11.5px; color:#8B949E; margin-top:5px; line-height:1.5;">990 PRO → SN850X · Sector-by-Sector · 824 GB 복사 · 2.4 GB/s 평균</div></div>
+
+              <div style="position:relative; padding-bottom:18px;"><span style="position:absolute; left:-24px; top:3px; width:12px; height:12px; border-radius:50%; background:#00C853; box-shadow:0 0 0 3px rgba(0,200,83,0.15);"></span><div style="display:flex; align-items:center; gap:10px;"><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">13:15:47</span><span style="font-size:10px; font-weight:600; color:#00C853; background:rgba(0,200,83,0.1); padding:2px 8px; border-radius:5px;">ERASE</span><span style="font-size:12.5px; font-weight:600; color:#E6EDF3;">NVMe Sanitize 완료</span></div><div style="font-size:11.5px; color:#8B949E; margin-top:5px; line-height:1.5;">WD SN850X 500GB · Crypto Erase · 암호화 키 폐기 · 3초 소요</div></div>
+
+              <div style="position:relative; padding-bottom:18px;"><span style="position:absolute; left:-24px; top:3px; width:12px; height:12px; border-radius:50%; background:#FFB300; box-shadow:0 0 0 3px rgba(255,179,0,0.15);"></span><div style="display:flex; align-items:center; gap:10px;"><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">12:30:39</span><span style="font-size:10px; font-weight:600; color:#FFB300; background:rgba(255,179,0,0.1); padding:2px 8px; border-radius:5px;">WARNING</span><span style="font-size:12.5px; font-weight:600; color:#FFD166;">SMART 경고 감지</span></div><div style="font-size:11.5px; color:#8B949E; margin-top:5px; line-height:1.5;">Seagate Barracuda 2TB · Reallocated Sectors 24개로 증가 · 백업 권장</div></div>
+
+              <div style="position:relative;"><span style="position:absolute; left:-24px; top:3px; width:12px; height:12px; border-radius:50%; background:#6E7681; box-shadow:0 0 0 3px rgba(110,118,129,0.12);"></span><div style="display:flex; align-items:center; gap:10px;"><span style="font-size:11px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">09:14:02</span><span style="font-size:10px; font-weight:600; color:#9BA7B4; background:rgba(155,167,180,0.1); padding:2px 8px; border-radius:5px;">SYSTEM</span><span style="font-size:12.5px; font-weight:600; color:#C9D3DE;">애플리케이션 시작</span></div><div style="font-size:11.5px; color:#8B949E; margin-top:5px; line-height:1.5;">DiskGuardian Pro 3.4.1 · 6개 장치 감지 · 라이선스 검증 완료</div></div>
+            </div>
+          </div>
+        </main>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:#A39C90;">15</span>
+      <span style="font-size:17px; font-weight:700; color:#27241F;">Settings</span>
+      <span style="font-size:13px; color:#8C867C;">— 일반 · 보안 · 알림 · 라이선스</span>
+    </div>
+    <div style="width:1440px; height:940px; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(20,18,14,0.16); border:1px solid rgba(0,0,0,0.1); display:flex; flex-direction:column; background:#0E1117; color:#E6EDF3;">
+      <dc-import name="DGHeader" title="설정" subtitle="애플리케이션 환경설정" hint-size="100%,56px" style="width:100%;"></dc-import>
+      <div style="flex:1; display:flex; min-height:0;">
+        <dc-import name="DGSidebar" active="settings" hint-size="260px,100%" style="width:260px;"></dc-import>
+        <main style="flex:1; min-width:0; padding:20px 22px; overflow:hidden; display:flex; gap:14px;">
+          <div style="width:190px; min-width:190px; display:flex; flex-direction:column; gap:3px;">
+            <div style="display:flex; align-items:center; gap:10px; height:38px; padding:0 13px; border-radius:8px; background:rgba(0,217,255,0.1); color:#00D9FF;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span style="font-size:12.5px; font-weight:600;">일반</span></div>
+            <div style="display:flex; align-items:center; gap:10px; height:38px; padding:0 13px; border-radius:8px; color:#8B949E;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span style="font-size:12.5px; font-weight:500;">보안</span></div>
+            <div style="display:flex; align-items:center; gap:10px; height:38px; padding:0 13px; border-radius:8px; color:#8B949E;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span style="font-size:12.5px; font-weight:500;">알림</span></div>
+            <div style="display:flex; align-items:center; gap:10px; height:38px; padding:0 13px; border-radius:8px; color:#8B949E;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span style="font-size:12.5px; font-weight:500;">라이선스</span></div>
+          </div>
+
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:13px; overflow:hidden;">
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:18px;">
+              <div style="font-size:13px; font-weight:700; color:#F0F5FA; margin-bottom:15px;">일반</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid #1A212B;"><div><div style="font-size:12.5px; font-weight:500; color:#E6EDF3;">테마</div><div style="font-size:11px; color:#6E7681; margin-top:2px;">애플리케이션 색상 테마</div></div><div style="display:flex; gap:6px;"><span style="font-size:11px; color:#00D9FF; background:rgba(0,217,255,0.1); border:1px solid #00D9FF; padding:5px 12px; border-radius:7px; font-weight:600;">다크</span><span style="font-size:11px; color:#8B949E; background:#1A212B; border:1px solid #232A34; padding:5px 12px; border-radius:7px;">라이트</span></div></div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid #1A212B;"><div><div style="font-size:12.5px; font-weight:500; color:#E6EDF3;">언어</div><div style="font-size:11px; color:#6E7681; margin-top:2px;">인터페이스 표시 언어</div></div><div style="display:flex; align-items:center; gap:8px; height:32px; padding:0 13px; background:#0C1117; border:1px solid #2E3742; border-radius:7px;"><span style="font-size:12px; color:#E6EDF3;">한국어</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6E7681" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:11px 0;"><div><div style="font-size:12.5px; font-weight:500; color:#E6EDF3;">시작 시 자동 장치 스캔</div><div style="font-size:11px; color:#6E7681; margin-top:2px;">앱 실행 시 연결된 장치를 자동 검색</div></div><span style="width:42px; height:23px; border-radius:12px; background:#00D9FF; position:relative;"><span style="position:absolute; top:2px; right:2px; width:19px; height:19px; border-radius:50%; background:#04222B;"></span></span></div>
+            </div>
+
+            <div style="background:#161B22; border:1px solid #232A34; border-radius:11px; padding:18px;">
+              <div style="font-size:13px; font-weight:700; color:#F0F5FA; margin-bottom:15px;">보안</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid #1A212B;"><div><div style="font-size:12.5px; font-weight:500; color:#E6EDF3;">시스템 디스크 보호</div><div style="font-size:11px; color:#6E7681; margin-top:2px;">부팅 드라이브에 대한 삭제 작업 차단</div></div><span style="width:42px; height:23px; border-radius:12px; background:#00D9FF; position:relative;"><span style="position:absolute; top:2px; right:2px; width:19px; height:19px; border-radius:50%; background:#04222B;"></span></span></div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid #1A212B;"><div><div style="font-size:12.5px; font-weight:500; color:#E6EDF3;">위험 작업 2단계 확인</div><div style="font-size:11px; color:#6E7681; margin-top:2px;">삭제 시 시리얼 + 확인 문구 요구</div></div><span style="width:42px; height:23px; border-radius:12px; background:#00D9FF; position:relative;"><span style="position:absolute; top:2px; right:2px; width:19px; height:19px; border-radius:50%; background:#04222B;"></span></span></div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:11px 0;"><div><div style="font-size:12.5px; font-weight:500; color:#E6EDF3;">감사 로그 자동 기록</div><div style="font-size:11px; color:#6E7681; margin-top:2px;">모든 작업을 변조 방지 로그로 저장</div></div><span style="width:42px; height:23px; border-radius:12px; background:#00D9FF; position:relative;"><span style="position:absolute; top:2px; right:2px; width:19px; height:19px; border-radius:50%; background:#04222B;"></span></span></div>
+            </div>
+
+            <div style="background:linear-gradient(135deg,#0E2630,#12171F); border:1px solid #1C5A72; border-radius:11px; padding:18px; display:flex; align-items:center; gap:16px;">
+              <div style="width:48px; height:48px; border-radius:11px; background:rgba(0,217,255,0.12); display:flex; align-items:center; justify-content:center; color:#00D9FF; flex-shrink:0;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></div>
+              <div style="flex:1;"><div style="display:flex; align-items:center; gap:9px;"><span style="font-size:14px; font-weight:700; color:#F0F5FA;">DiskGuardian Pro</span><span style="font-size:10px; font-weight:700; color:#00D9FF; background:rgba(0,217,255,0.12); border:1px solid rgba(0,217,255,0.3); padding:2px 8px; border-radius:5px;">ENTERPRISE</span></div><div style="font-size:11.5px; color:#8B949E; margin-top:4px;">라이선스 활성 · 무제한 장치 · 2027-06-19까지 · v3.4.1</div></div>
+              <button style="height:36px; padding:0 16px; border:1px solid #2A4250; border-radius:8px; background:#161C25; color:#C9D3DE; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;">라이선스 관리</button>
+            </div>
+          </div>
+        </main>
+      </div>
+      <dc-import name="DGStatus" hint-size="100%,34px" style="width:100%;"></dc-import>
+    </div>
+  </section>
+
+  <!--SECTIONS_END-->
+</div>
+</x-dc>
+</body>
+</html>
