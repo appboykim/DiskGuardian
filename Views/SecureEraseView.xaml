@@ -134,7 +134,7 @@
                     <!-- User input confirmation -->
                     <StackPanel Grid.Row="2" Margin="0,0,0,20">
                         <TextBlock Text="Type 'ERASE' to confirm target destruction:" FontSize="11" Foreground="{StaticResource TextBrushSecondary}" Margin="0,0,0,8"/>
-                        <!-- Simulation of Textbox styling from design master -->
+                        <!-- Confirmation input -->
                         <Grid>
                             <TextBox Height="36" Background="{StaticResource InsetBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="10,0" Foreground="{StaticResource DangerBrush}" FontSize="13" FontWeight="Bold" FontFamily="{StaticResource MonoFont}" VerticalContentAlignment="Center"
                                      Text="{Binding ConfirmText, UpdateSourceTrigger=PropertyChanged}"/>

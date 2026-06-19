@@ -135,10 +135,10 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <TextBlock Grid.Row="0" Text="Storage Health Score" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrushPrimary}" Margin="0,0,0,15"/>
-                    <!-- Ring Gauge Simulation -->
+                    <!-- Ring Gauge -->
                     <StackPanel Grid.Row="1" VerticalAlignment="Center">
                         <Grid HorizontalAlignment="Center" Margin="0,0,0,20">
-                            <!-- Circular Progress Simulator -->
+                            <!-- Circular Progress -->
                             <Ellipse Width="110" Height="110" Stroke="{StaticResource BorderBrush}" StrokeThickness="8"/>
                             <Ellipse Width="110" Height="110" Stroke="{StaticResource SuccessBrush}" StrokeThickness="8" StrokeDashArray="9, 1"/>
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
