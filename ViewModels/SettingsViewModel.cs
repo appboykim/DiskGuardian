@@ -1,26 +1,40 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using DiskGuardian.Models;
 using DiskGuardian.MVVM;
+using DiskGuardian.Services;
 
 namespace DiskGuardian.ViewModels
 {
     public class SettingsViewModel : ViewModelBase
     {
+        private readonly SettingsService _settingsService;
+
         private bool _protectSystemDisk = true;
         private bool _requireDoubleConfirmation = true;
         private bool _autoGenerateCertificates = true;
-        
+
         private bool _isCelsius = true;
-        private bool _isFahrenheit = false;
-        
+        private bool _isFahrenheit;
+
         private string _selectedRefreshInterval = "15 Seconds";
         private string _selectedUpdateChannel = "Stable Release";
         private string _selectedLanguage = "English (US)";
-        
+
         private bool _isCheckingUpdates;
+
+        public SettingsViewModel()
+        {
+            _settingsService = new SettingsService();
+            LoadSettings();
+
+            SaveSettingsCommand = new RelayCommand(o => SaveSettings());
+            CheckForUpdatesCommand = new RelayCommand(async o => await CheckForUpdatesAsync(), o => !IsCheckingUpdates);
+        }
 
         public bool ProtectSystemDisk
         {
@@ -85,24 +99,28 @@ namespace DiskGuardian.ViewModels
         public bool IsCheckingUpdates
         {
             get => _isCheckingUpdates;
-            set { _isCheckingUpdates = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsNotCheckingUpdates)); }
+            set
+            {
+                _isCheckingUpdates = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsNotCheckingUpdates));
+                CommandManager.InvalidateRequerySuggested();
+            }
         }
 
         public bool IsNotCheckingUpdates => !IsCheckingUpdates;
 
-        public List<string> RefreshIntervals { get; } = new List<string> 
-        { 
-            "5 Seconds", 
-            "15 Seconds", 
-            "30 Seconds", 
-            "Manual (Off)" 
+        public List<string> RefreshIntervals { get; } = new()
+        {
+            "5 Seconds",
+            "15 Seconds",
+            "30 Seconds",
+            "Manual (Off)"
         };
 
-        public List<string> UpdateChannels { get; } = new List<string> 
-        { 
-            "Stable Release", 
-            "Beta (Pre-release)", 
-            "Nightly Developer Build" 
+        public List<string> UpdateChannels { get; } = new()
+        {
+            "Stable Release"
         };
 
         public string SelectedLanguage
@@ -111,42 +129,107 @@ namespace DiskGuardian.ViewModels
             set { _selectedLanguage = value; OnPropertyChanged(); }
         }
 
-        public List<string> Languages { get; } = new List<string>
+        public List<string> Languages { get; } = new()
         {
-            "English (US)",
-            "한국어 (Korean)",
-            "日本語 (Japanese)",
-            "Deutsch (German)"
+            "English (US)"
         };
 
-        public string AppVersion => "DiskGuardian Pro v1.1.0-Release";
-        public string LicenseStatus => "Enterprise Corporate License (Active)";
-        public string LicenseExpiry => "2029-12-31 (Automatic Renewal)";
-        public string LicenseHolder => "Global Security IT Division";
+        public string AppVersion => $"DiskGuardian {CurrentVersion}";
+        public string LicenseStatus => "Local installation";
+        public string LicenseExpiry => "Not enforced";
+        public string LicenseHolder => Environment.UserName;
 
         public ICommand SaveSettingsCommand { get; }
         public ICommand CheckForUpdatesCommand { get; }
 
-        public SettingsViewModel()
+        private static string CurrentVersion =>
+            Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0";
+
+        private void LoadSettings()
         {
-            SaveSettingsCommand = new RelayCommand(o => SaveSettings());
-            CheckForUpdatesCommand = new RelayCommand(async o => await CheckForUpdatesAsync());
+            GlobalSettings settings = _settingsService.Load();
+            ProtectSystemDisk = settings.ProtectSystemDisk;
+            RequireDoubleConfirmation = settings.RequireDoubleConfirmation;
+            AutoGenerateCertificates = settings.AutoGenerateCertificates;
+            IsCelsius = settings.IsCelsius;
+            SelectedRefreshInterval = settings.SelectedRefreshInterval;
+            SelectedUpdateChannel = settings.SelectedUpdateChannel;
+            SelectedLanguage = settings.SelectedLanguage;
         }
 
         private void SaveSettings()
         {
-            MessageBox.Show("Global configuration profiles have been saved and applied successfully.", 
+            var settings = new GlobalSettings
+            {
+                ProtectSystemDisk = ProtectSystemDisk,
+                RequireDoubleConfirmation = RequireDoubleConfirmation,
+                AutoGenerateCertificates = AutoGenerateCertificates,
+                IsCelsius = IsCelsius,
+                SelectedRefreshInterval = SelectedRefreshInterval,
+                SelectedUpdateChannel = SelectedUpdateChannel,
+                SelectedLanguage = SelectedLanguage
+            };
+
+            _settingsService.Save(settings);
+
+            MessageBox.Show($"Global settings saved to:\n{_settingsService.SettingsPath}",
                 "Settings Saved", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private async Task CheckForUpdatesAsync()
         {
             IsCheckingUpdates = true;
-            await Task.Delay(1500); // Simulate network query
-            IsCheckingUpdates = false;
+            try
+            {
+                UpdateManifest? manifest = await Task.Run(() => _settingsService.ReadUpdateManifest());
+                if (manifest == null)
+                {
+                    MessageBox.Show(
+                        $"No update manifest is configured.\nPlace a deployment manifest at:\n{_settingsService.UpdateManifestPath}",
+                        "Software Update", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
 
-            MessageBox.Show("You are currently running the latest version of DiskGuardian Pro (v1.1.0-Release).\nNo updates are available at this time.", 
-                "Software Update", MessageBoxButton.OK, MessageBoxImage.Information);
+                if (!manifest.Channel.Equals(SelectedUpdateChannel, StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show(
+                        $"Configured update manifest is for '{manifest.Channel}', but selected channel is '{SelectedUpdateChannel}'.",
+                        "Software Update", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                string message = IsNewerVersion(manifest.Version, CurrentVersion)
+                    ? $"Update available: {manifest.Version}\nRelease date: {manifest.ReleaseDate}\nDownload: {manifest.DownloadUrl}\n\n{manifest.Notes}"
+                    : $"No newer release found in configured manifest.\nCurrent: {CurrentVersion}\nManifest: {manifest.Version}";
+
+                MessageBox.Show(message, "Software Update", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Update check failed: {ex.Message}", "Software Update", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                IsCheckingUpdates = false;
+            }
+        }
+
+        private static bool IsNewerVersion(string candidate, string current)
+        {
+            if (Version.TryParse(NormalizeVersion(candidate), out var candidateVersion) &&
+                Version.TryParse(NormalizeVersion(current), out var currentVersion))
+            {
+                return candidateVersion > currentVersion;
+            }
+
+            return string.Compare(candidate, current, StringComparison.OrdinalIgnoreCase) > 0;
+        }
+
+        private static string NormalizeVersion(string version)
+        {
+            string normalized = version.Trim().TrimStart('v', 'V');
+            int suffixIndex = normalized.IndexOfAny(new[] { '-', '+' });
+            return suffixIndex >= 0 ? normalized[..suffixIndex] : normalized;
         }
     }
 }

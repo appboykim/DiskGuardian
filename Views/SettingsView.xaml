@@ -46,7 +46,7 @@
                             <CheckBox Content="Auto-Generate and Local Backup Wipe Certificates" 
                                       IsChecked="{Binding AutoGenerateCertificates}" 
                                       Style="{StaticResource {x:Type CheckBox}}" Margin="5,0,0,5"/>
-                            <TextBlock Text="Automatically writes a cryptographically signed sanitization proof (PDF and JSON metadata) to local store on success." FontSize="10" Foreground="{StaticResource TextBrushSecondary}" Margin="25,-2,0,5" TextWrapping="Wrap"/>
+                            <TextBlock Text="Automatically writes a signed sanitization proof (HTML certificate and JSON metadata) to local store on success." FontSize="10" Foreground="{StaticResource TextBrushSecondary}" Margin="25,-2,0,5" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
 
