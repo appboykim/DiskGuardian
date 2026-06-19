@@ -126,12 +126,17 @@ namespace DiskGuardian.ViewModels
         public string SelectedLanguage
         {
             get => _selectedLanguage;
-            set { _selectedLanguage = value; OnPropertyChanged(); }
+            set
+            {
+                _selectedLanguage = Languages.Contains(value) ? value : "English (US)";
+                OnPropertyChanged();
+            }
         }
 
         public List<string> Languages { get; } = new()
         {
-            "English (US)"
+            "English (US)",
+            "한국어 (Korean)"
         };
 
         public string AppVersion => $"DiskGuardian {CurrentVersion}";

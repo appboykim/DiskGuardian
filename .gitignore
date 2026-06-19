@@ -1,8 +1,8 @@
 # Build outputs
 [Bb]in/
 [Oo]bj/
-.build_bin/
-.build_obj/
+.build_bin*/
+.build_obj*/
 
 # Visual Studio Cache & Temporary Files
 .vs/

@@ -14,9 +14,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Remove="bin\**;obj\**;.build_bin\**;.build_obj\**" />
-    <None Remove="bin\**;obj\**;.build_bin\**;.build_obj\**" />
-    <Page Remove="bin\**;obj\**;.build_bin\**;.build_obj\**" />
+    <Compile Remove="bin\**;obj\**;.build_*\**" />
+    <None Remove="bin\**;obj\**;.build_*\**" />
+    <Page Remove="bin\**;obj\**;.build_*\**" />
   </ItemGroup>
 
 </Project>
