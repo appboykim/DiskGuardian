@@ -13,6 +13,7 @@ namespace DiskGuardian.ViewModels
     public class CloneCenterViewModel : ViewModelBase
     {
         private readonly DiskService _diskService;
+        private readonly AuditLogService _auditLogService;
         private ObservableCollection<DiskInfo> _disks;
         private DiskInfo _selectedSourceDisk;
         private DiskInfo _selectedTargetDisk;
@@ -181,6 +182,7 @@ namespace DiskGuardian.ViewModels
         public CloneCenterViewModel()
         {
             _diskService = new DiskService();
+            _auditLogService = new AuditLogService();
             LoadDisks();
             StartCloneCommand = new RelayCommand(async o => await StartCloningAsync(), o => CanStartClone);
             CancelCloneCommand = new RelayCommand(o => CancelCloning(), o => IsCloning);
@@ -318,6 +320,11 @@ namespace DiskGuardian.ViewModels
             {
                 StatusText = $"Initializing robocopy engine: {srcLetter} -> {dstLetter}...";
                 await Task.Delay(1000, token);
+                _auditLogService.Append(
+                    "WARNING",
+                    "CLONE CENTER",
+                    "0x5001",
+                    $"Clone started. SourceDisk={SelectedSourceDisk.Index}, TargetDisk={SelectedTargetDisk.Index}, Source={srcLetter}, Target={dstLetter}, Mode={CloneMode}.");
 
                 var process = new Process
                 {
@@ -394,6 +401,11 @@ namespace DiskGuardian.ViewModels
                 StatusText = "robocopy file migration cloning completed successfully!";
                 TimeRemainingText = "00:00";
                 SpeedText = "Done";
+                _auditLogService.Append(
+                    "INFO",
+                    "CLONE CENTER",
+                    "0x5002",
+                    $"Clone completed. SourceDisk={SelectedSourceDisk.Index}, TargetDisk={SelectedTargetDisk.Index}, RobocopyExitCode={process.ExitCode}.");
             }
             catch (OperationCanceledException)
             {
@@ -401,12 +413,22 @@ namespace DiskGuardian.ViewModels
                 TimeRemainingText = "--:--";
                 SpeedText = "Canceled";
                 CloneProgress = 0;
+                _auditLogService.Append(
+                    "WARNING",
+                    "CLONE CENTER",
+                    "0x5003",
+                    $"Clone cancelled. SourceDisk={SelectedSourceDisk.Index}, TargetDisk={SelectedTargetDisk.Index}.");
             }
             catch (Exception ex)
             {
                 StatusText = $"Cloning failed: {ex.Message}";
                 TimeRemainingText = "--:--";
                 SpeedText = "Error";
+                _auditLogService.Append(
+                    "ERROR",
+                    "CLONE CENTER",
+                    "0x5004",
+                    $"Clone failed. SourceDisk={SelectedSourceDisk.Index}, TargetDisk={SelectedTargetDisk.Index}, Error={ex.Message}.");
             }
             finally
             {

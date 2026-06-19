@@ -13,6 +13,7 @@ namespace DiskGuardian.ViewModels
     public class NVMeCenterViewModel : ViewModelBase
     {
         private readonly DiskService _diskService;
+        private readonly AuditLogService _auditLogService;
         private DiskInfo? _targetNvmeDisk;
 
         private string _controllerModel = "No NVMe controller detected";
@@ -89,6 +90,7 @@ namespace DiskGuardian.ViewModels
         public NVMeCenterViewModel()
         {
             _diskService = new DiskService();
+            _auditLogService = new AuditLogService();
             LoadControllerInfo();
 
             // Windows exposes Clear-Disk -Sanitize without a selectable sanitize method.
@@ -163,6 +165,11 @@ namespace DiskGuardian.ViewModels
             try
             {
                 await Task.Delay(1000, _cts.Token);
+                _auditLogService.Append(
+                    "WARNING",
+                    "NVME CENTER",
+                    "0x2001",
+                    $"NVMe sanitize started. Disk={_targetNvmeDisk.Index}, Model={_targetNvmeDisk.Model}, Method={method}.");
 
                 string psArgs = $"-NoProfile -ExecutionPolicy Bypass -Command \"Clear-Disk -Number {_targetNvmeDisk.Index} -Sanitize -Confirm:$false\"";
                 process = new Process
@@ -199,6 +206,11 @@ namespace DiskGuardian.ViewModels
 
                 SanitizeProgress = 100;
                 SanitizeStatusText = "Complete - command successful";
+                _auditLogService.Append(
+                    "INFO",
+                    "NVME CENTER",
+                    "0x2002",
+                    $"NVMe sanitize completed. Disk={_targetNvmeDisk.Index}, Model={_targetNvmeDisk.Model}.");
                 MessageBox.Show(
                     $"NVMe sanitize completed successfully for disk {_targetNvmeDisk.Index}.",
                     "NVMe Command Complete",
@@ -209,11 +221,21 @@ namespace DiskGuardian.ViewModels
             {
                 try { process?.Kill(); } catch {}
                 SanitizeStatusText = "Aborted - command cancelled by user";
+                _auditLogService.Append(
+                    "WARNING",
+                    "NVME CENTER",
+                    "0x2003",
+                    $"NVMe sanitize cancelled. Disk={_targetNvmeDisk.Index}, Model={_targetNvmeDisk.Model}.");
                 MessageBox.Show("NVMe Sanitize operation was aborted.", "Command Aborted", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             catch (Exception ex)
             {
                 SanitizeStatusText = "Failed - error occurred";
+                _auditLogService.Append(
+                    "ERROR",
+                    "NVME CENTER",
+                    "0x2004",
+                    $"NVMe sanitize failed. Disk={_targetNvmeDisk.Index}, Model={_targetNvmeDisk.Model}, Error={ex.Message}.");
                 MessageBox.Show($"Command failed: {ex.Message}", "Hardware Command Failure", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally

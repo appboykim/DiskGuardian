@@ -15,6 +15,7 @@ namespace DiskGuardian.ViewModels
     public class SsdToolboxViewModel : ViewModelBase
     {
         private readonly DiskService _diskService;
+        private readonly AuditLogService _auditLogService;
         private DiskInfo? _targetSsdDisk;
 
         private int _lifeScore;
@@ -109,6 +110,7 @@ namespace DiskGuardian.ViewModels
         public SsdToolboxViewModel()
         {
             _diskService = new DiskService();
+            _auditLogService = new AuditLogService();
             LoadSsdInfo();
 
             StartTrimCommand = new RelayCommand(_ => RunTrimOptimizationActual(), _ => !IsOptimizing && _targetSsdDisk != null);
@@ -168,6 +170,11 @@ namespace DiskGuardian.ViewModels
             try
             {
                 await Task.Delay(500, _cts.Token);
+                _auditLogService.Append(
+                    "INFO",
+                    "SSD TOOLBOX",
+                    "0x7001",
+                    $"TRIM optimization started. Disk={_targetSsdDisk.Index}, Model={_targetSsdDisk.Model}, Volume={driveLetter}:.");
 
                 process = new Process
                 {
@@ -203,6 +210,11 @@ namespace DiskGuardian.ViewModels
 
                 OptimizeProgress = 100;
                 OptimizeStatusText = "TRIM optimization completed successfully.";
+                _auditLogService.Append(
+                    "INFO",
+                    "SSD TOOLBOX",
+                    "0x7002",
+                    $"TRIM optimization completed. Disk={_targetSsdDisk.Index}, Model={_targetSsdDisk.Model}, Volume={driveLetter}:.");
                 MessageBox.Show(
                     $"TRIM optimization on volume {driveLetter}: completed successfully.",
                     "Optimization Complete",
@@ -213,10 +225,20 @@ namespace DiskGuardian.ViewModels
             {
                 try { process?.Kill(); } catch {}
                 OptimizeStatusText = "Optimization aborted";
+                _auditLogService.Append(
+                    "WARNING",
+                    "SSD TOOLBOX",
+                    "0x7003",
+                    $"TRIM optimization cancelled. Disk={_targetSsdDisk.Index}, Model={_targetSsdDisk.Model}, Volume={driveLetter}:.");
             }
             catch (Exception ex)
             {
                 OptimizeStatusText = $"Optimization failed: {ex.Message}";
+                _auditLogService.Append(
+                    "ERROR",
+                    "SSD TOOLBOX",
+                    "0x7004",
+                    $"TRIM optimization failed. Disk={_targetSsdDisk.Index}, Model={_targetSsdDisk.Model}, Volume={driveLetter}:, Error={ex.Message}.");
                 MessageBox.Show($"TRIM Optimization failed: {ex.Message}", "Optimization Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
@@ -272,6 +294,11 @@ namespace DiskGuardian.ViewModels
                 string scriptPath = Path.Combine(scratchPath, "op_shrink.txt");
                 string script = $"select volume {driveLetter}\nshrink desired={shrinkMb} minimum={shrinkMb / 2}\n";
                 await File.WriteAllTextAsync(scriptPath, script);
+                _auditLogService.Append(
+                    "WARNING",
+                    "SSD TOOLBOX",
+                    "0x7101",
+                    $"Over-provisioning shrink started. Disk={_targetSsdDisk.Index}, Model={_targetSsdDisk.Model}, Volume={driveLetter}:, ShrinkMb={shrinkMb}.");
 
                 OptimizeStatusText = $"Executing diskpart shrink on volume {driveLetter}: for {shrinkMb} MB OP...";
                 await Task.Delay(500);
@@ -317,6 +344,11 @@ namespace DiskGuardian.ViewModels
 
                 OptimizeProgress = 100;
                 OptimizeStatusText = "Over-Provisioning partitioned successfully.";
+                _auditLogService.Append(
+                    "INFO",
+                    "SSD TOOLBOX",
+                    "0x7102",
+                    $"Over-provisioning shrink completed. Disk={_targetSsdDisk.Index}, Model={_targetSsdDisk.Model}, Volume={driveLetter}:, ShrinkMb={shrinkMb}.");
                 MessageBox.Show(
                     $"Over-Provisioning applied.\n\nTarget capacity: {shrinkMb} MB was removed from volume allocation.",
                     "Over-Provisioning Configured",
@@ -326,6 +358,11 @@ namespace DiskGuardian.ViewModels
             catch (Exception ex)
             {
                 OptimizeStatusText = $"OP Configuration failed: {ex.Message}";
+                _auditLogService.Append(
+                    "ERROR",
+                    "SSD TOOLBOX",
+                    "0x7103",
+                    $"Over-provisioning shrink failed. Disk={_targetSsdDisk.Index}, Model={_targetSsdDisk.Model}, Volume={driveLetter}:, Error={ex.Message}.");
                 MessageBox.Show($"Over-Provisioning setup failed: {ex.Message}", "Configuration Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally

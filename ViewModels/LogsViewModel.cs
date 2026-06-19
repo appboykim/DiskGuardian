@@ -4,37 +4,29 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Input;
+using DiskGuardian.Models;
 using DiskGuardian.MVVM;
+using DiskGuardian.Services;
 
 namespace DiskGuardian.ViewModels
 {
-    public class LogEntry
-    {
-        public DateTime Timestamp { get; set; }
-        public string Level { get; set; } // INFO, WARNING, ERROR, CRITICAL
-        public string Source { get; set; } // SYSTEM, SECURE ERASE, NVME CENTER, PARTITION, CLONE CENTER, WINPE BUILDER
-        public string EventId { get; set; } // e.g. "0x9001"
-        public string Description { get; set; }
-        public string Operator { get; set; } // SYSTEM, Administrator
-    }
-
     public class LogsViewModel : ViewModelBase
     {
-        private List<LogEntry> _allLogs = new List<LogEntry>();
-        private ObservableCollection<LogEntry> _filteredLogs = new ObservableCollection<LogEntry>();
-        private LogEntry _selectedLog;
-        
+        private readonly AuditLogService _auditLogService;
+        private List<AuditLogEntry> _allLogs = new();
+        private ObservableCollection<AuditLogEntry> _filteredLogs = new();
+        private AuditLogEntry? _selectedLog;
         private string _searchText = string.Empty;
         private string _selectedLevel = "ALL";
         private string _selectedSource = "ALL";
 
-        public ObservableCollection<LogEntry> FilteredLogs
+        public ObservableCollection<AuditLogEntry> FilteredLogs
         {
             get => _filteredLogs;
             set { _filteredLogs = value; OnPropertyChanged(); }
         }
 
-        public LogEntry SelectedLog
+        public AuditLogEntry? SelectedLog
         {
             get => _selectedLog;
             set { _selectedLog = value; OnPropertyChanged(); }
@@ -82,97 +74,102 @@ namespace DiskGuardian.ViewModels
             }
         }
 
-        public List<string> Levels { get; } = new List<string> { "ALL", "INFO", "WARNING", "ERROR", "CRITICAL" };
-        public List<string> Sources { get; } = new List<string> { "ALL", "SYSTEM", "SECURE ERASE", "NVME CENTER", "PARTITION", "CLONE CENTER", "WINPE BUILDER" };
+        public List<string> Levels { get; } = new() { "ALL", "INFO", "WARNING", "ERROR", "CRITICAL" };
+        public List<string> Sources { get; } = new() { "ALL", "SYSTEM", "SECURE ERASE", "NVME CENTER", "PARTITION", "CLONE CENTER", "WINPE BUILDER", "SSD TOOLBOX" };
 
         public ICommand ExportLogsCommand { get; }
         public ICommand ClearLogsCommand { get; }
 
         public LogsViewModel()
         {
+            _auditLogService = new AuditLogService();
             LoadLogs();
-            ApplyFilter();
 
-            ExportLogsCommand = new RelayCommand(o => ExportLogs());
-            ClearLogsCommand = new RelayCommand(o => ClearLogs());
+            ExportLogsCommand = new RelayCommand(_ => ExportLogs());
+            ClearLogsCommand = new RelayCommand(_ => ClearLogs());
         }
 
         private void LoadLogs()
         {
-            _allLogs = new List<LogEntry>
+            _allLogs = _auditLogService.ReadAll().ToList();
+            if (_allLogs.Count == 0)
             {
-                new LogEntry { Timestamp = DateTime.Now, Level = "INFO", Source = "SYSTEM", EventId = "0x1000", Description = "Runtime audit store is empty. No historical sample records were loaded.", Operator = "SYSTEM" }
-            };
+                _allLogs.Add(new AuditLogEntry
+                {
+                    Timestamp = DateTime.Now,
+                    Level = "INFO",
+                    Source = "SYSTEM",
+                    EventId = "0x1000",
+                    Description = $"No audit records found. Audit store path: {_auditLogService.LogPath}",
+                    Operator = "SYSTEM"
+                });
+            }
+
+            ApplyFilter();
         }
 
         private void ApplyFilter()
         {
             var query = _allLogs.AsEnumerable();
 
-            // Level Filter
             if (SelectedLevel != "ALL")
             {
                 query = query.Where(l => l.Level.Equals(SelectedLevel, StringComparison.OrdinalIgnoreCase));
             }
 
-            // Source Filter
             if (SelectedSource != "ALL")
             {
                 query = query.Where(l => l.Source.Equals(SelectedSource, StringComparison.OrdinalIgnoreCase));
             }
 
-            // Text Search Filter
             if (!string.IsNullOrWhiteSpace(SearchText))
             {
-                string searchLower = SearchText.ToLower();
-                query = query.Where(l => 
-                    l.Description.ToLower().Contains(searchLower) ||
-                    l.EventId.ToLower().Contains(searchLower) ||
-                    l.Operator.ToLower().Contains(searchLower) ||
-                    l.Source.ToLower().Contains(searchLower)
-                );
+                string searchLower = SearchText.ToLowerInvariant();
+                query = query.Where(l =>
+                    l.Description.ToLowerInvariant().Contains(searchLower) ||
+                    l.EventId.ToLowerInvariant().Contains(searchLower) ||
+                    l.Operator.ToLowerInvariant().Contains(searchLower) ||
+                    l.Source.ToLowerInvariant().Contains(searchLower));
             }
 
-            // Update collection
-            FilteredLogs = new ObservableCollection<LogEntry>(query.OrderByDescending(l => l.Timestamp));
-            
-            // Set selection to first item
-            if (FilteredLogs.Count > 0)
-            {
-                SelectedLog = FilteredLogs[0];
-            }
-            else
-            {
-                SelectedLog = null;
-            }
+            FilteredLogs = new ObservableCollection<AuditLogEntry>(query.OrderByDescending(l => l.Timestamp));
+            SelectedLog = FilteredLogs.Count > 0 ? FilteredLogs[0] : null;
         }
 
         private void ExportLogs()
         {
-            MessageBox.Show("Audit logs have been exported successfully to C:\\DiskGuardian_AuditTrail.csv", 
-                "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            try
+            {
+                string path = _auditLogService.ExportCsv();
+                MessageBox.Show($"Audit logs exported successfully:\n{path}", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Audit log export failed: {ex.Message}", "Export Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void ClearLogs()
         {
-            var result = MessageBox.Show("Warning: Clearing the audit logs is a security-sensitive operation. All historical logs will be permanently erased. Do you want to proceed?", 
-                "Confirm Audit Log Clear", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var result = MessageBox.Show(
+                "Warning: Clearing the audit logs is a security-sensitive operation. All historical logs will be permanently erased. Do you want to proceed?",
+                "Confirm Audit Log Clear",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
 
-            if (result == MessageBoxResult.Yes)
+            if (result != MessageBoxResult.Yes)
             {
-                _allLogs.Clear();
-                ApplyFilter();
-                LogEntry clearLog = new LogEntry
-                {
-                    Timestamp = DateTime.Now,
-                    Level = "WARNING",
-                    Source = "SYSTEM",
-                    EventId = "0x1099",
-                    Description = "Security audit logs cleared by administrator.",
-                    Operator = "Administrator"
-                };
-                _allLogs.Add(clearLog);
-                ApplyFilter();
+                return;
+            }
+
+            try
+            {
+                _auditLogService.Clear();
+                LoadLogs();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Audit log clear failed: {ex.Message}", "Clear Failed", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }

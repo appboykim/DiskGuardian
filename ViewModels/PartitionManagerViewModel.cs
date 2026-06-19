@@ -14,6 +14,7 @@ namespace DiskGuardian.ViewModels
     public class PartitionManagerViewModel : ViewModelBase
     {
         private readonly DiskService _diskService;
+        private readonly AuditLogService _auditLogService;
         private ObservableCollection<DiskInfo> _disks;
         private DiskInfo _selectedDisk;
         private PartitionInfo _selectedPartition;
@@ -163,6 +164,7 @@ namespace DiskGuardian.ViewModels
         public PartitionManagerViewModel()
         {
             _diskService = new DiskService();
+            _auditLogService = new AuditLogService();
             LoadDisks();
             FormatPartitionCommand = new RelayCommand(o => FormatPartition(), o => CanFormatPartition);
             DeletePartitionCommand = new RelayCommand(o => DeletePartition(), o => CanDeletePartition);
@@ -257,6 +259,11 @@ namespace DiskGuardian.ViewModels
                 string driveLetter = SelectedPartition.Name.Replace(":", "").Trim();
                 string fsType = SelectedPartition.FileSystem.ToLower().Contains("fat32") ? "fat32" : "ntfs";
                 string script = $"select volume {driveLetter}\nformat fs={fsType} quick label=\"{SelectedPartition.Label}\"\n";
+                _auditLogService.Append(
+                    "WARNING",
+                    "PARTITION",
+                    "0x4001",
+                    $"Format started. Volume={SelectedPartition.Name}, Label={SelectedPartition.Label}, FileSystem={fsType}.");
 
                 var formatTask = RunDiskpartCommandAsync(script);
                 for (int i = 0; i <= 90; i += 15)
@@ -271,6 +278,11 @@ namespace DiskGuardian.ViewModels
                 {
                     FormatProgress = 100;
                     StatusText = $"Volume {SelectedPartition.Name} Formatted Successfully.";
+                    _auditLogService.Append(
+                        "INFO",
+                        "PARTITION",
+                        "0x4002",
+                        $"Format completed. Volume={SelectedPartition.Name}, Label={SelectedPartition.Label}, FileSystem={fsType}.");
                     LoadDisks(); // WMI Reload
                 }
                 else
@@ -281,6 +293,11 @@ namespace DiskGuardian.ViewModels
             catch (Exception ex)
             {
                 StatusText = $"Format Error: {ex.Message}";
+                _auditLogService.Append(
+                    "ERROR",
+                    "PARTITION",
+                    "0x4003",
+                    $"Format failed. Volume={SelectedPartition.Name}, Error={ex.Message}.");
             }
             finally
             {
@@ -305,6 +322,11 @@ namespace DiskGuardian.ViewModels
                 {
                     string driveLetter = SelectedPartition.Name.Replace(":", "").Trim();
                     string script = $"select volume {driveLetter}\ndelete volume\n";
+                    _auditLogService.Append(
+                        "WARNING",
+                        "PARTITION",
+                        "0x4101",
+                        $"Delete volume started. Volume={SelectedPartition.Name}, Label={SelectedPartition.Label}.");
 
                     var deleteTask = RunDiskpartCommandAsync(script);
                     for (int i = 0; i <= 90; i += 20)
@@ -319,6 +341,11 @@ namespace DiskGuardian.ViewModels
                     {
                         FormatProgress = 100;
                         StatusText = $"Volume {SelectedPartition.Name} deleted successfully.";
+                        _auditLogService.Append(
+                            "INFO",
+                            "PARTITION",
+                            "0x4102",
+                            $"Delete volume completed. Volume={SelectedPartition.Name}, Label={SelectedPartition.Label}.");
                         MessageBox.Show($"Partition volume {SelectedPartition.Name} has been successfully deleted.", "Volume Deleted", MessageBoxButton.OK, MessageBoxImage.Information);
                         LoadDisks(); // WMI Reload
                     }
@@ -330,6 +357,11 @@ namespace DiskGuardian.ViewModels
                 catch (Exception ex)
                 {
                     StatusText = $"Deletion Error: {ex.Message}";
+                    _auditLogService.Append(
+                        "ERROR",
+                        "PARTITION",
+                        "0x4103",
+                        $"Delete volume failed. Volume={SelectedPartition.Name}, Error={ex.Message}.");
                 }
                 finally
                 {
@@ -368,6 +400,11 @@ namespace DiskGuardian.ViewModels
                 try
                 {
                     string script = $"select disk {SelectedDisk.Index}\nclean\nconvert {targetStyle.ToLower()}\n";
+                    _auditLogService.Append(
+                        "WARNING",
+                        "PARTITION",
+                        "0x4201",
+                        $"Disk style conversion started. Disk={SelectedDisk.Index}, TargetStyle={targetStyle}.");
 
                     var convertTask = RunDiskpartCommandAsync(script);
                     for (int i = 0; i <= 90; i += 10)
@@ -382,6 +419,11 @@ namespace DiskGuardian.ViewModels
                     {
                         FormatProgress = 100;
                         StatusText = $"Disk {SelectedDisk.Index} successfully converted to {targetStyle}.";
+                        _auditLogService.Append(
+                            "INFO",
+                            "PARTITION",
+                            "0x4202",
+                            $"Disk style conversion completed. Disk={SelectedDisk.Index}, TargetStyle={targetStyle}.");
                         MessageBox.Show($"Disk partition table format successfully converted to {targetStyle}.", "Conversion Complete", MessageBoxButton.OK, MessageBoxImage.Information);
                         LoadDisks(); // WMI Reload
                     }
@@ -393,6 +435,11 @@ namespace DiskGuardian.ViewModels
                 catch (Exception ex)
                 {
                     StatusText = $"Conversion Error: {ex.Message}";
+                    _auditLogService.Append(
+                        "ERROR",
+                        "PARTITION",
+                        "0x4203",
+                        $"Disk style conversion failed. Disk={SelectedDisk.Index}, TargetStyle={targetStyle}, Error={ex.Message}.");
                 }
                 finally
                 {

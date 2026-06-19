@@ -11,10 +11,12 @@ namespace DiskGuardian.Services
     public class EraseService
     {
         private readonly string _scratchPath;
+        private readonly AuditLogService _auditLogService;
 
         public EraseService()
         {
             _scratchPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "scratch", "erase");
+            _auditLogService = new AuditLogService();
         }
 
         public bool IsSystemDisk(DiskInfo disk)
@@ -75,6 +77,11 @@ namespace DiskGuardian.Services
             CancellationToken cancellationToken)
         {
             ValidateDestructiveTarget(disk);
+            _auditLogService.Append(
+                "WARNING",
+                "SECURE ERASE",
+                "0x3001",
+                $"Secure erase started. Disk={disk.Index}, Model={disk.Model}, Serial={disk.SerialNumber}, Method={method}.");
 
             // Ensure workspace directory exists
             if (!Directory.Exists(_scratchPath))
@@ -170,15 +177,30 @@ namespace DiskGuardian.Services
                     EtaText = "00:00",
                     ElapsedTimeText = $"{totalElapsed.Minutes:D2}:{totalElapsed.Seconds:D2}"
                 });
+                _auditLogService.Append(
+                    "INFO",
+                    "SECURE ERASE",
+                    "0x3002",
+                    $"Secure erase completed. Disk={disk.Index}, Model={disk.Model}, Method={method}, ExitCode={process.ExitCode}.");
             }
             catch (OperationCanceledException)
             {
                 try { process.Kill(); } catch {}
+                _auditLogService.Append(
+                    "WARNING",
+                    "SECURE ERASE",
+                    "0x3003",
+                    $"Secure erase cancelled. Disk={disk.Index}, Model={disk.Model}, Method={method}.");
                 throw;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 try { process.Kill(); } catch {}
+                _auditLogService.Append(
+                    "ERROR",
+                    "SECURE ERASE",
+                    "0x3004",
+                    $"Secure erase failed. Disk={disk.Index}, Model={disk.Model}, Method={method}, Error={ex.Message}.");
                 throw;
             }
             finally
