@@ -13,4 +13,10 @@
     <PackageReference Include="System.Management" Version="10.0.9" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="bin\**;obj\**;.build_bin\**;.build_obj\**" />
+    <None Remove="bin\**;obj\**;.build_bin\**;.build_obj\**" />
+    <Page Remove="bin\**;obj\**;.build_bin\**;.build_obj\**" />
+  </ItemGroup>
+
 </Project>

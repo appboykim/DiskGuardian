@@ -115,7 +115,13 @@ namespace DiskGuardian.ViewModels
                 if (SelectedPartition == null) return false;
                 string name = SelectedPartition.Name.ToUpper();
                 string label = SelectedPartition.Label.ToUpper();
-                return name.Contains("C:") || name.Contains("EFI") || label.Contains("SYSTEM") || label.Contains("OS") || label.Contains("WINDOWS");
+                return SelectedPartition.IsSystemVolume ||
+                       SelectedPartition.IsBootPartition ||
+                       name.Contains("C:") ||
+                       name.Contains("EFI") ||
+                       label.Contains("SYSTEM") ||
+                       label.Contains("OS") ||
+                       label.Contains("WINDOWS");
             }
         }
 
@@ -131,7 +137,7 @@ namespace DiskGuardian.ViewModels
                 {
                     string name = p.Name.ToUpper();
                     string label = p.Label.ToUpper();
-                    if (name.Contains("C:") || name.Contains("EFI") || label.Contains("SYSTEM")) return false;
+                    if (p.IsSystemVolume || p.IsBootPartition || name.Contains("C:") || name.Contains("EFI") || label.Contains("SYSTEM")) return false;
                 }
                 return true;
             }
@@ -335,6 +341,17 @@ namespace DiskGuardian.ViewModels
         private async void ConvertGptMbr()
         {
             if (SelectedDisk == null || !CanConvertDiskStyle) return;
+
+            var eraseService = new EraseService();
+            try
+            {
+                eraseService.ValidateDestructiveTarget(SelectedDisk);
+            }
+            catch (Exception ex)
+            {
+                StatusText = $"Conversion blocked: {ex.Message}";
+                return;
+            }
 
             string currentStyle = SelectedDisk.Type == "NVMe" ? "GPT" : "MBR";
             string targetStyle = currentStyle == "GPT" ? "MBR" : "GPT";

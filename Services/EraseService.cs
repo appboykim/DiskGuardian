@@ -19,11 +19,18 @@ namespace DiskGuardian.Services
 
         public bool IsSystemDisk(DiskInfo disk)
         {
+            if (disk.IsSystemDisk)
+            {
+                return true;
+            }
+
             // Check for partition drive letters (like C: or System flags)
             foreach (var part in disk.Partitions)
             {
                 if (part.Name.Equals("C:", StringComparison.OrdinalIgnoreCase) || 
-                    part.Label.Equals("System", StringComparison.OrdinalIgnoreCase))
+                    part.Label.Equals("System", StringComparison.OrdinalIgnoreCase) ||
+                    part.IsSystemVolume ||
+                    part.IsBootPartition)
                 {
                     return true;
                 }
@@ -38,16 +45,36 @@ namespace DiskGuardian.Services
             return false;
         }
 
+        public void ValidateDestructiveTarget(DiskInfo disk)
+        {
+            if (!disk.IsRealDevice)
+            {
+                throw new InvalidOperationException("Operation blocked: the selected disk was not detected as a real physical device.");
+            }
+
+            if (disk.SizeBytes <= 0 || string.IsNullOrWhiteSpace(disk.DeviceId))
+            {
+                throw new InvalidOperationException("Operation blocked: disk identity is incomplete. Refresh device detection before running destructive actions.");
+            }
+
+            if (disk.Partitions.Count == 0)
+            {
+                throw new InvalidOperationException("Operation blocked: partition mapping could not be verified for this disk.");
+            }
+
+            if (IsSystemDisk(disk))
+            {
+                throw new InvalidOperationException("Operation blocked: System disk protection is active. Wiping the active OS or boot disk is disabled.");
+            }
+        }
+
         public async Task WipeDiskAsync(
             DiskInfo disk,
             string method,
             IProgress<WipeProgressReport> progress,
             CancellationToken cancellationToken)
         {
-            if (IsSystemDisk(disk))
-            {
-                throw new InvalidOperationException("Operation blocked: System disk protection is active. Wiping the active OS partition is disabled.");
-            }
+            ValidateDestructiveTarget(disk);
 
             // Ensure workspace directory exists
             if (!Directory.Exists(_scratchPath))

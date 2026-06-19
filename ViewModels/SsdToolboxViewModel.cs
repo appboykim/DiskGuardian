@@ -1,26 +1,37 @@
 using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using DiskGuardian.Models;
 using DiskGuardian.MVVM;
+using DiskGuardian.Services;
 
 namespace DiskGuardian.ViewModels
 {
     public class SsdToolboxViewModel : ViewModelBase
     {
-        // Telemetry properties
-        public int LifeScore => 98; // 98% SSD Life remaining
+        private readonly DiskService _diskService;
+        private DiskInfo? _targetSsdDisk;
+
+        private int _lifeScore;
+        private string _trimStatus = "Unavailable";
+        private string _totalHostWrites = "Unavailable";
+        private string _nandWrites = "Unavailable";
+        private string _healthPredictionText = "No SSD/NVMe device detected";
+
+        public int LifeScore => _lifeScore;
         public double LifePercentValue => Math.Max(0.01, LifeScore);
         public double LifeRemainingValue => Math.Max(0.01, 100 - LifePercentValue);
+        public string TrimStatus => _trimStatus;
+        public string TotalHostWrites => _totalHostWrites;
+        public string NANDWrites => _nandWrites;
+        public string HealthPredictionText => _healthPredictionText;
 
-        public string TrimStatus => "TRIM Active (NTFS/ReFS)";
-        public string TotalHostWrites => "34.82 TB (TBW)";
-        public string NANDWrites => "41.12 TB";
-        public string HealthPredictionText => "EXCELLENT • Estimated life: 8.4 Years";
-
-        // OP slider properties (Simulated via command / values)
-        private int _opPercent = 10; // 10% default OP
+        private int _opPercent = 10;
         public int OpPercent
         {
             get => _opPercent;
@@ -37,18 +48,35 @@ namespace DiskGuardian.ViewModels
 
         public double OpPercentValue => Math.Max(0.01, OpPercent);
         public double OpRemainingPercentValue => Math.Max(0.01, 100 - OpPercent);
-        public string OpCapacityText => $"{2000.39 * (OpPercent / 100.0):F1} GB allocated OP";
+        public string OpCapacityText
+        {
+            get
+            {
+                if (_targetSsdDisk == null || _targetSsdDisk.SizeBytes <= 0)
+                {
+                    return "No verified target";
+                }
 
-        // Optimization states
-        private bool _isOptimizing = false;
-        private int _optimizeProgress = 0;
+                double totalGb = _targetSsdDisk.SizeBytes / 1024.0 / 1024.0 / 1024.0;
+                return $"{totalGb * (OpPercent / 100.0):F1} GB allocated OP";
+            }
+        }
+
+        private bool _isOptimizing;
+        private int _optimizeProgress;
         private string _optimizeStatusText = "Optimization idle";
         private CancellationTokenSource? _cts;
 
         public bool IsOptimizing
         {
             get => _isOptimizing;
-            private set => SetProperty(ref _isOptimizing, value);
+            private set
+            {
+                if (SetProperty(ref _isOptimizing, value))
+                {
+                    CommandManager.InvalidateRequerySuggested();
+                }
+            }
         }
 
         public int OptimizeProgress
@@ -73,7 +101,6 @@ namespace DiskGuardian.ViewModels
             private set => SetProperty(ref _optimizeStatusText, value);
         }
 
-        // Commands
         public ICommand StartTrimCommand { get; }
         public ICommand ApplyOpCommand { get; }
         public ICommand IncreaseOpCommand { get; }
@@ -81,60 +108,254 @@ namespace DiskGuardian.ViewModels
 
         public SsdToolboxViewModel()
         {
-            StartTrimCommand = new RelayCommand(_ => Task.Run(RunTrimOptimization), _ => !IsOptimizing);
-            ApplyOpCommand = new RelayCommand(_ => ApplyOpConfiguration(), _ => !IsOptimizing);
+            _diskService = new DiskService();
+            LoadSsdInfo();
+
+            StartTrimCommand = new RelayCommand(_ => RunTrimOptimizationActual(), _ => !IsOptimizing && _targetSsdDisk != null);
+            ApplyOpCommand = new RelayCommand(_ => ApplyOpConfigurationActual(), _ => !IsOptimizing && _targetSsdDisk != null);
             IncreaseOpCommand = new RelayCommand(_ => { if (OpPercent < 30) OpPercent += 5; });
             DecreaseOpCommand = new RelayCommand(_ => { if (OpPercent > 0) OpPercent -= 5; });
         }
 
-        private async Task RunTrimOptimization()
+        private void LoadSsdInfo()
         {
+            var disks = _diskService.GetDisks();
+            _targetSsdDisk = disks.FirstOrDefault(d => d.IsRealDevice && (d.Type == "SSD" || d.Type == "NVMe"));
+
+            if (_targetSsdDisk == null)
+            {
+                OptimizeStatusText = "Blocked - no SSD/NVMe device detected";
+                return;
+            }
+
+            _lifeScore = _targetSsdDisk.HealthScore;
+            _trimStatus = _targetSsdDisk.Partitions.Any(p => !string.IsNullOrWhiteSpace(p.FileSystem)) ? "Volume detected" : "No mounted volume";
+            _totalHostWrites = ResolveSmartRawValue("F1", "Total LBA Written");
+            _nandWrites = ResolveSmartRawValue("F2", "Total LBA Read");
+            _healthPredictionText = _lifeScore > 0 ? $"SMART health score: {_lifeScore}%" : "SMART health unavailable";
+            OptimizeStatusText = $"Ready - target disk {_targetSsdDisk.Index} detected";
+
+            OnPropertyChanged(nameof(LifeScore));
+            OnPropertyChanged(nameof(LifePercentValue));
+            OnPropertyChanged(nameof(LifeRemainingValue));
+            OnPropertyChanged(nameof(TrimStatus));
+            OnPropertyChanged(nameof(TotalHostWrites));
+            OnPropertyChanged(nameof(NANDWrites));
+            OnPropertyChanged(nameof(HealthPredictionText));
+            OnPropertyChanged(nameof(OpCapacityText));
+        }
+
+        private async void RunTrimOptimizationActual()
+        {
+            if (_targetSsdDisk == null)
+            {
+                return;
+            }
+
+            string driveLetter = ResolveFirstDriveLetter(_targetSsdDisk);
+            if (string.IsNullOrWhiteSpace(driveLetter))
+            {
+                MessageBox.Show("TRIM requires a mounted volume with a drive letter.", "No Target Volume", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             IsOptimizing = true;
             OptimizeProgress = 0;
-            OptimizeStatusText = "Initiating TRIM block sweep...";
+            OptimizeStatusText = $"Initiating TRIM optimization on {driveLetter}:...";
             _cts = new CancellationTokenSource();
+            Process? process = null;
 
             try
             {
-                await Task.Delay(1000, _cts.Token);
-                for (int i = 1; i <= 100; i++)
+                await Task.Delay(500, _cts.Token);
+
+                process = new Process
+                {
+                    StartInfo = new ProcessStartInfo
+                    {
+                        FileName = "defrag.exe",
+                        Arguments = $"{driveLetter}: /O /V",
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    }
+                };
+
+                process.Start();
+                double progress = 0;
+
+                while (!process.HasExited)
                 {
                     _cts.Token.ThrowIfCancellationRequested();
-                    
-                    OptimizeProgress = i;
-                    if (i < 40) OptimizeStatusText = "Executing defrag sweep (deallocate deleted LBA blocks)...";
-                    else if (i < 80) OptimizeStatusText = "Sending IOCTL_STORAGE_MANAGE_DATA_SET_ATTRIBUTES protocols...";
-                    else OptimizeStatusText = "Verifying controller NAND block alignment...";
-
-                    await Task.Delay(30, _cts.Token);
+                    progress = Math.Min(98, progress + 5);
+                    OptimizeProgress = (int)progress;
+                    OptimizeStatusText = $"Executing Windows optimize/TRIM on {driveLetter}:...";
+                    await Task.Delay(200, _cts.Token);
                 }
 
+                await process.WaitForExitAsync(_cts.Token);
+                string error = await process.StandardError.ReadToEndAsync(_cts.Token);
+                if (process.ExitCode != 0)
+                {
+                    throw new Exception(string.IsNullOrWhiteSpace(error) ? "defrag returned a non-zero exit code." : error);
+                }
+
+                OptimizeProgress = 100;
+                OptimizeStatusText = "TRIM optimization completed successfully.";
                 MessageBox.Show(
-                    "TRIM Optimization executed successfully.\n\nDeleted blocks have been discarded from the SSD controller, restoring optimal garbage collection throughput.",
+                    $"TRIM optimization on volume {driveLetter}: completed successfully.",
                     "Optimization Complete",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
-                
-                OptimizeStatusText = "Optimization complete";
             }
             catch (OperationCanceledException)
             {
+                try { process?.Kill(); } catch {}
                 OptimizeStatusText = "Optimization aborted";
+            }
+            catch (Exception ex)
+            {
+                OptimizeStatusText = $"Optimization failed: {ex.Message}";
+                MessageBox.Show($"TRIM Optimization failed: {ex.Message}", "Optimization Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
+                process?.Dispose();
                 IsOptimizing = false;
                 _cts = null;
             }
         }
 
-        private void ApplyOpConfiguration()
+        private async void ApplyOpConfigurationActual()
         {
-            MessageBox.Show(
-                $"Over-Provisioning settings successfully applied!\n\nTarget raw capacity: {OpPercent}% ({OpCapacityText}) has been blocked from formatting. The controller will utilize this space to extend SSD lifespan and write endurance.",
-                "Over-Provisioning Configured",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            if (_targetSsdDisk == null)
+            {
+                return;
+            }
+
+            var eraseService = new EraseService();
+            try
+            {
+                eraseService.ValidateDestructiveTarget(_targetSsdDisk);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "System Protection Active", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            string driveLetter = ResolveFirstDriveLetter(_targetSsdDisk);
+            if (string.IsNullOrWhiteSpace(driveLetter))
+            {
+                MessageBox.Show("Over-Provisioning requires a mounted non-system volume with a drive letter.", "No Target Volume", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            IsOptimizing = true;
+            OptimizeProgress = 0;
+            OptimizeStatusText = "Calculating partition shrink limits...";
+            Process? process = null;
+
+            try
+            {
+                long totalDiskGb = _targetSsdDisk.SizeBytes / 1024 / 1024 / 1024;
+                long shrinkMb = (long)(totalDiskGb * (OpPercent / 100.0) * 1024);
+
+                if (shrinkMb <= 0)
+                {
+                    throw new Exception("Over-Provisioning size must be greater than zero.");
+                }
+
+                string scratchPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "scratch", "partition");
+                Directory.CreateDirectory(scratchPath);
+                string scriptPath = Path.Combine(scratchPath, "op_shrink.txt");
+                string script = $"select volume {driveLetter}\nshrink desired={shrinkMb} minimum={shrinkMb / 2}\n";
+                await File.WriteAllTextAsync(scriptPath, script);
+
+                OptimizeStatusText = $"Executing diskpart shrink on volume {driveLetter}: for {shrinkMb} MB OP...";
+                await Task.Delay(500);
+
+                string diskpartPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "diskpart.exe");
+                if (!File.Exists(diskpartPath))
+                {
+                    diskpartPath = "diskpart.exe";
+                }
+
+                process = new Process
+                {
+                    StartInfo = new ProcessStartInfo
+                    {
+                        FileName = diskpartPath,
+                        Arguments = $"/s \"{scriptPath}\"",
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    }
+                };
+
+                process.Start();
+
+                for (int i = 0; i <= 95; i += 20)
+                {
+                    if (process.HasExited)
+                    {
+                        break;
+                    }
+
+                    OptimizeProgress = i;
+                    await Task.Delay(300);
+                }
+
+                await process.WaitForExitAsync();
+                string error = await process.StandardError.ReadToEndAsync();
+                if (process.ExitCode != 0)
+                {
+                    throw new Exception(string.IsNullOrWhiteSpace(error) ? "diskpart shrink returned a non-zero exit code." : error);
+                }
+
+                OptimizeProgress = 100;
+                OptimizeStatusText = "Over-Provisioning partitioned successfully.";
+                MessageBox.Show(
+                    $"Over-Provisioning applied.\n\nTarget capacity: {shrinkMb} MB was removed from volume allocation.",
+                    "Over-Provisioning Configured",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                OptimizeStatusText = $"OP Configuration failed: {ex.Message}";
+                MessageBox.Show($"Over-Provisioning setup failed: {ex.Message}", "Configuration Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                process?.Dispose();
+                IsOptimizing = false;
+            }
+        }
+
+        private string ResolveSmartRawValue(string id, string name)
+        {
+            if (_targetSsdDisk == null)
+            {
+                return "Unavailable";
+            }
+
+            var attribute = _targetSsdDisk.SmartAttributes.FirstOrDefault(a =>
+                a.Id.Equals(id, StringComparison.OrdinalIgnoreCase) ||
+                a.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
+
+            return attribute?.RawValue ?? "Unavailable";
+        }
+
+        private static string ResolveFirstDriveLetter(DiskInfo disk)
+        {
+            return disk.Partitions
+                .Select(p => p.Name)
+                .FirstOrDefault(name => name.Contains(":", StringComparison.OrdinalIgnoreCase))?
+                .Replace(":", string.Empty, StringComparison.Ordinal)
+                .Trim() ?? string.Empty;
         }
     }
 }

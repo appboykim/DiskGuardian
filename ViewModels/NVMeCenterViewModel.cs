@@ -1,29 +1,42 @@
 using System;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using DiskGuardian.Models;
 using DiskGuardian.MVVM;
+using DiskGuardian.Services;
 
 namespace DiskGuardian.ViewModels
 {
     public class NVMeCenterViewModel : ViewModelBase
     {
-        // Controller properties
-        public string ControllerModel => "Samsung PM9A1 NVMe Controller";
-        public string ControllerVendor => "Samsung Electronics (0x144D)";
-        public string NvmExpressVersion => "NVMe 1.4 Specification";
-        public string PCIeGen => "PCIe Gen 4.0 x4 Interface";
-        public string NamespaceId => "Namespace #1 (Active)";
-        public string SectorSize => "512 Bytes (Logical / Physical)";
-        public string LbaFormat => "LBA Format 0 (Supported)";
-        public string TotalSectors => "3,907,029,168 Sectors";
+        private readonly DiskService _diskService;
+        private DiskInfo? _targetNvmeDisk;
 
-        // Sanitize running states
-        private bool _isSanitizing = false;
-        private int _sanitizeProgress = 0;
-        private string _sanitizeSpeed = "0.00 MB/s";
-        private string _sanitizeStatusText = "Idle • Awaiting command";
+        private string _controllerModel = "No NVMe controller detected";
+        private string _controllerVendor = "Unknown";
+        private string _nvmExpressVersion = "Unavailable";
+        private string _pcieGen = "Unavailable";
+        private string _namespaceId = "Unavailable";
+        private string _sectorSize = "512 Bytes (Logical / Physical)";
+        private string _lbaFormat = "LBA Format 0 (Supported)";
+        private string _totalSectors = "Unavailable";
+
+        public string ControllerModel => _controllerModel;
+        public string ControllerVendor => _controllerVendor;
+        public string NvmExpressVersion => _nvmExpressVersion;
+        public string PCIeGen => _pcieGen;
+        public string NamespaceId => _namespaceId;
+        public string SectorSize => _sectorSize;
+        public string LbaFormat => _lbaFormat;
+        public string TotalSectors => _totalSectors;
+
+        private bool _isSanitizing;
+        private int _sanitizeProgress;
+        private string _sanitizeSpeed = "Idle";
+        private string _sanitizeStatusText = "Idle - awaiting verified NVMe target";
         private CancellationTokenSource? _cts;
 
         public bool IsSanitizing
@@ -34,6 +47,7 @@ namespace DiskGuardian.ViewModels
                 if (SetProperty(ref _isSanitizing, value))
                 {
                     OnPropertyChanged(nameof(IsNotSanitizing));
+                    CommandManager.InvalidateRequerySuggested();
                 }
             }
         }
@@ -68,16 +82,52 @@ namespace DiskGuardian.ViewModels
             private set => SetProperty(ref _sanitizeStatusText, value);
         }
 
-        // Commands
         public ICommand StartCryptoEraseCommand { get; }
         public ICommand StartBlockEraseCommand { get; }
         public ICommand CancelSanitizeCommand { get; }
 
         public NVMeCenterViewModel()
         {
-            StartCryptoEraseCommand = new RelayCommand(_ => Task.Run(() => RunSanitizeSimulation("Crypto Erase")), _ => !IsSanitizing);
-            StartBlockEraseCommand = new RelayCommand(_ => Task.Run(() => RunSanitizeSimulation("Block Erase")), _ => !IsSanitizing);
+            _diskService = new DiskService();
+            LoadControllerInfo();
+
+            // Windows exposes Clear-Disk -Sanitize without a selectable sanitize method.
+            StartCryptoEraseCommand = new RelayCommand(_ => RunSanitizeActual("Windows Sanitize"), _ => !IsSanitizing && _targetNvmeDisk != null);
+            StartBlockEraseCommand = new RelayCommand(_ => RunSanitizeActual("Windows Sanitize"), _ => !IsSanitizing && _targetNvmeDisk != null);
             CancelSanitizeCommand = new RelayCommand(_ => CancelSanitize(), _ => IsSanitizing);
+        }
+
+        private void LoadControllerInfo()
+        {
+            var disks = _diskService.GetDisks();
+            foreach (var disk in disks)
+            {
+                if ((disk.Type == "NVMe" || disk.Model.Contains("NVMe", StringComparison.OrdinalIgnoreCase)) &&
+                    disk.IsRealDevice &&
+                    !disk.IsSystemDisk)
+                {
+                    _targetNvmeDisk = disk;
+                    _controllerModel = disk.Model;
+                    _controllerVendor = ResolveVendor(disk.Model);
+                    _nvmExpressVersion = "Detected by Windows storage stack";
+                    _pcieGen = disk.Interface;
+                    _namespaceId = $"Disk #{disk.Index}";
+                    _sectorSize = "512 Bytes (Logical / Physical)";
+                    _totalSectors = disk.SizeBytes > 0 ? $"{disk.SizeBytes / 512:N0} Sectors" : "Unavailable";
+                    SanitizeStatusText = $"Ready - target disk {disk.Index} verified";
+
+                    OnPropertyChanged(nameof(ControllerModel));
+                    OnPropertyChanged(nameof(ControllerVendor));
+                    OnPropertyChanged(nameof(NvmExpressVersion));
+                    OnPropertyChanged(nameof(PCIeGen));
+                    OnPropertyChanged(nameof(NamespaceId));
+                    OnPropertyChanged(nameof(SectorSize));
+                    OnPropertyChanged(nameof(TotalSectors));
+                    return;
+                }
+            }
+
+            SanitizeStatusText = "Blocked - no non-system NVMe target detected";
         }
 
         private void CancelSanitize()
@@ -85,54 +135,115 @@ namespace DiskGuardian.ViewModels
             _cts?.Cancel();
         }
 
-        private async Task RunSanitizeSimulation(string method)
+        private async void RunSanitizeActual(string method)
         {
+            if (_targetNvmeDisk == null)
+            {
+                return;
+            }
+
+            var eraseService = new EraseService();
+            try
+            {
+                eraseService.ValidateDestructiveTarget(_targetNvmeDisk);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "System Protection Guard", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
             IsSanitizing = true;
             SanitizeProgress = 0;
-            SanitizeSpeed = "0.00 MB/s";
-            SanitizeStatusText = $"Initializing {method} request...";
+            SanitizeSpeed = "Running";
+            SanitizeStatusText = $"Initializing {method} for disk {_targetNvmeDisk.Index}...";
             _cts = new CancellationTokenSource();
+            Process? process = null;
 
             try
             {
-                await Task.Delay(1500, _cts.Token); // Init delay
+                await Task.Delay(1000, _cts.Token);
 
-                var rand = new Random();
-                for (int i = 1; i <= 100; i++)
+                string psArgs = $"-NoProfile -ExecutionPolicy Bypass -Command \"Clear-Disk -Number {_targetNvmeDisk.Index} -Sanitize -Confirm:$false\"";
+                process = new Process
+                {
+                    StartInfo = new ProcessStartInfo
+                    {
+                        FileName = "powershell.exe",
+                        Arguments = psArgs,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    }
+                };
+
+                process.Start();
+                double progress = 0;
+
+                while (!process.HasExited)
                 {
                     _cts.Token.ThrowIfCancellationRequested();
-                    
-                    SanitizeProgress = i;
-                    SanitizeSpeed = $"{rand.NextDouble() * 300 + 1800:F2} MB/s";
-                    SanitizeStatusText = $"{method} in progress... Sanitizing PCIe Controller blocks";
-                    
-                    await Task.Delay(50, _cts.Token); // Fast simulate
+                    progress = Math.Min(98, progress + 0.8);
+                    SanitizeProgress = (int)progress;
+                    SanitizeStatusText = $"{method} is running. Windows does not expose exact hardware progress.";
+                    await Task.Delay(250, _cts.Token);
                 }
 
+                await process.WaitForExitAsync(_cts.Token);
+                string error = await process.StandardError.ReadToEndAsync(_cts.Token);
+                if (process.ExitCode != 0)
+                {
+                    throw new Exception($"PowerShell Clear-Disk failed: {error}");
+                }
+
+                SanitizeProgress = 100;
+                SanitizeStatusText = "Complete - command successful";
                 MessageBox.Show(
-                    $"NVMe Sanitize ({method}) command executed successfully.\n\nAll physical blocks on the controller have been cryptographically neutralized and metadata has been updated.",
+                    $"NVMe sanitize completed successfully for disk {_targetNvmeDisk.Index}.",
                     "NVMe Command Complete",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
-                
-                SanitizeStatusText = "Complete • Command successful";
             }
             catch (OperationCanceledException)
             {
-                SanitizeStatusText = "Aborted • Command cancelled by user";
+                try { process?.Kill(); } catch {}
+                SanitizeStatusText = "Aborted - command cancelled by user";
                 MessageBox.Show("NVMe Sanitize operation was aborted.", "Command Aborted", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             catch (Exception ex)
             {
-                SanitizeStatusText = "Failed • Error occurred";
+                SanitizeStatusText = "Failed - error occurred";
                 MessageBox.Show($"Command failed: {ex.Message}", "Hardware Command Failure", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
+                process?.Dispose();
                 IsSanitizing = false;
                 _cts = null;
-                SanitizeSpeed = "0.00 MB/s";
+                SanitizeSpeed = "Idle";
             }
+        }
+
+        private static string ResolveVendor(string model)
+        {
+            if (model.Contains("Samsung", StringComparison.OrdinalIgnoreCase))
+            {
+                return "Samsung";
+            }
+
+            if (model.Contains("WD", StringComparison.OrdinalIgnoreCase) ||
+                model.Contains("Western", StringComparison.OrdinalIgnoreCase))
+            {
+                return "Western Digital";
+            }
+
+            if (model.Contains("Intel", StringComparison.OrdinalIgnoreCase))
+            {
+                return "Intel";
+            }
+
+            return "Detected NVMe vendor";
         }
     }
 }

@@ -246,19 +246,17 @@ namespace DiskGuardian.ViewModels
             }
             catch (Exception)
             {
-                // Fallback mock
-            }
-
-            if (drives.Count == 0)
-            {
-                drives.Add("SanDisk Ultra USB 3.0 (14.9 GB)");
-                drives.Add("Samsung Bar Plus Metal (29.8 GB)");
+                StatusText = "USB drive detection failed.";
             }
 
             UsbDrives = drives;
             if (UsbDrives.Count > 0)
             {
                 SelectedUsbDrive = UsbDrives[0];
+            }
+            else
+            {
+                SelectedUsbDrive = string.Empty;
             }
         }
 

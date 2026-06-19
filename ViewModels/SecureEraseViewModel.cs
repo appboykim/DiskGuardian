@@ -60,6 +60,8 @@ namespace DiskGuardian.ViewModels
         }
 
         public bool HasSelection => SelectedDisk != null;
+        public bool HasVerifiedEraseTarget => SelectedDisk is { IsRealDevice: true, IsSystemDisk: false } &&
+                                              SelectedDisk.Partitions.Count > 0;
 
         public int EraseMethod
         {
@@ -103,7 +105,13 @@ namespace DiskGuardian.ViewModels
         public bool IsEraseRunning
         {
             get => _isEraseRunning;
-            private set => SetProperty(ref _isEraseRunning, value);
+            private set
+            {
+                if (SetProperty(ref _isEraseRunning, value))
+                {
+                    CommandManager.InvalidateRequerySuggested();
+                }
+            }
         }
 
         public int EraseProgress
@@ -148,7 +156,7 @@ namespace DiskGuardian.ViewModels
         {
             _diskService = new DiskService();
             _eraseService = new EraseService();
-            StartEraseCommand = new RelayCommand(_ => Task.Run(RunSecureWipe), _ => IsEraseEnabled && !IsEraseRunning);
+            StartEraseCommand = new RelayCommand(_ => StartSecureWipe(), _ => IsEraseEnabled && !IsEraseRunning);
             CancelEraseCommand = new RelayCommand(_ => CancelErase(), _ => IsEraseRunning);
             LoadData();
         }
@@ -161,7 +169,9 @@ namespace DiskGuardian.ViewModels
 
         private void UpdateEraseButtonState()
         {
-            IsEraseEnabled = SelectedDisk != null && ConfirmText.Equals("ERASE", StringComparison.Ordinal);
+            OnPropertyChanged(nameof(HasVerifiedEraseTarget));
+            IsEraseEnabled = HasVerifiedEraseTarget && ConfirmText.Equals("ERASE", StringComparison.Ordinal);
+            CommandManager.InvalidateRequerySuggested();
         }
 
         private void CancelErase()
@@ -169,19 +179,17 @@ namespace DiskGuardian.ViewModels
             _cts?.Cancel();
         }
 
-        private async Task RunSecureWipe()
+        private async void StartSecureWipe()
         {
             if (SelectedDisk == null) return;
 
-            // SAFETY Lock: Prevent wiping system OS disk
-            if (_eraseService.IsSystemDisk(SelectedDisk))
+            try
             {
-                MessageBox.Show(
-                    "WIPE OPERATION BLOCKED!\n\nThe selected disk contains the active Operating System (C:). DiskGuardian Pro prevents destructive write actions to the system drive to protect your OS.",
-                    "OS Write Protection Active",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Hand);
-                
+                _eraseService.ValidateDestructiveTarget(SelectedDisk);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Target Protection Active", MessageBoxButton.OK, MessageBoxImage.Hand);
                 ConfirmText = string.Empty;
                 return;
             }
