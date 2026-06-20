@@ -32,6 +32,7 @@ namespace DiskGuardian.Services
                         ? partitions.Sum(p => Math.Max(0, p.SizeBytes - p.FreeBytes))
                         : 0;
 
+                    var smartAttrs = GetSmartAttributes(pnpId);
                     var disk = new DiskInfo
                     {
                         Model = model,
@@ -40,8 +41,8 @@ namespace DiskGuardian.Services
                         Firmware = drive["FirmwareRevision"]?.ToString() ?? string.Empty,
                         SizeBytes = sizeBytes,
                         UsedBytes = usedBytes,
-                        HealthScore = GetHealthScore(pnpId),
-                        Temperature = GetTemperature(pnpId),
+                        HealthScore = GetHealthScore(pnpId, smartAttrs),
+                        Temperature = GetTemperature(smartAttrs),
                         Status = "OK",
                         DeviceId = deviceId,
                         Index = index,
@@ -52,7 +53,7 @@ namespace DiskGuardian.Services
                                       interfaceType.Equals("USB", StringComparison.OrdinalIgnoreCase),
                         DetectionSource = "Win32_DiskDrive",
                         Partitions = partitions,
-                        SmartAttributes = GetSmartAttributes(pnpId)
+                        SmartAttributes = smartAttrs
                     };
 
                     if (disk.SmartAttributes.Any(a => a.Status == "Critical"))
@@ -139,8 +140,13 @@ namespace DiskGuardian.Services
             return partitions;
         }
 
-        private int GetHealthScore(string pnpDeviceId)
+        private int GetHealthScore(string pnpDeviceId, List<SmartAttribute> attrs)
         {
+            // When all attributes are Unavailable (e.g. NVMe with no threshold data), report 0 (unknown)
+            // rather than 100 to avoid falsely indicating perfect health.
+            bool allUnavailable = attrs.Count > 0 && attrs.All(a => a.Status == "Unavailable");
+            if (allUnavailable) return 0;
+
             try
             {
                 using var searcher = new ManagementObjectSearcher(@"root\wmi", "SELECT * FROM MSStorageDriver_FailurePredictStatus");
@@ -156,7 +162,6 @@ namespace DiskGuardian.Services
                     if (predictFailure) return 10;
 
                     // Compute a 0-100 score from SMART critical attributes
-                    var attrs = GetSmartAttributes(pnpDeviceId);
                     int critical = attrs.Count(a => a.Status == "Critical");
                     int warning  = attrs.Count(a => a.Status == "Warning");
                     int score = 100 - (critical * 30) - (warning * 10);
@@ -171,9 +176,8 @@ namespace DiskGuardian.Services
             return 0;
         }
 
-        private int GetTemperature(string pnpDeviceId)
+        private int GetTemperature(List<SmartAttribute> smartAttributes)
         {
-            var smartAttributes = GetSmartAttributes(pnpDeviceId);
             var temperature = smartAttributes.FirstOrDefault(a =>
                 a.Id.Equals("C2", StringComparison.OrdinalIgnoreCase) ||
                 a.Name.Contains("Temperature", StringComparison.OrdinalIgnoreCase));

@@ -168,7 +168,10 @@ namespace DiskGuardian.ViewModels
 
                 // Pre-check: verify Clear-Disk -Sanitize is available on this Windows version
                 SanitizeStatusText = "Checking PowerShell cmdlet availability...";
-                var checkProcess = new Process
+                string checkOut;
+                string checkErr;
+                int checkExitCode;
+                using (var checkProcess = new Process
                 {
                     StartInfo = new ProcessStartInfo
                     {
@@ -179,14 +182,19 @@ namespace DiskGuardian.ViewModels
                         UseShellExecute = false,
                         CreateNoWindow = true
                     }
-                };
-                checkProcess.Start();
-                string checkOut = await checkProcess.StandardOutput.ReadToEndAsync(_cts.Token);
-                string checkErr = await checkProcess.StandardError.ReadToEndAsync(_cts.Token);
-                await checkProcess.WaitForExitAsync(_cts.Token);
-                checkProcess.Dispose();
+                })
+                {
+                    checkProcess.Start();
+                    // Read stdout and stderr concurrently to prevent pipe deadlock
+                    var stdoutTask = checkProcess.StandardOutput.ReadToEndAsync(_cts.Token);
+                    var stderrTask = checkProcess.StandardError.ReadToEndAsync(_cts.Token);
+                    await checkProcess.WaitForExitAsync(_cts.Token);
+                    checkOut = await stdoutTask;
+                    checkErr = await stderrTask;
+                    checkExitCode = checkProcess.ExitCode;
+                } // Dispose() called here — ExitCode already captured above
 
-                if (checkProcess.ExitCode != 0)
+                if (checkExitCode != 0)
                 {
                     throw new Exception($"Clear-Disk cmdlet is not available on this Windows version or the disk cannot be accessed. Detail: {checkErr.Trim()}");
                 }
@@ -216,9 +224,15 @@ namespace DiskGuardian.ViewModels
                     }
                 };
 
-                process.Start();
-                double progress = 0;
+                var sanitizeErrorBuilder = new System.Text.StringBuilder();
+                process.ErrorDataReceived  += (s, e) => { if (e.Data != null) sanitizeErrorBuilder.AppendLine(e.Data); };
+                process.OutputDataReceived += (_, _) => { }; // drain stdout to prevent pipe deadlock
 
+                process.Start();
+                process.BeginOutputReadLine();
+                process.BeginErrorReadLine();
+
+                double progress = 0;
                 while (!process.HasExited)
                 {
                     _cts.Token.ThrowIfCancellationRequested();
@@ -229,10 +243,9 @@ namespace DiskGuardian.ViewModels
                 }
 
                 await process.WaitForExitAsync(_cts.Token);
-                string error = await process.StandardError.ReadToEndAsync(_cts.Token);
                 if (process.ExitCode != 0)
                 {
-                    throw new Exception($"PowerShell Clear-Disk failed: {error}");
+                    throw new Exception($"PowerShell Clear-Disk failed: {sanitizeErrorBuilder.ToString().Trim()}");
                 }
 
                 SanitizeProgress = 100;

@@ -272,14 +272,10 @@ namespace DiskGuardian.ViewModels
                 return;
             }
 
-            var eraseService = new EraseService();
-            try
+            // Partition shrink is non-destructive but must not touch the system disk
+            if (_targetSsdDisk.IsSystemDisk || new EraseService().IsSystemDisk(_targetSsdDisk))
             {
-                eraseService.ValidateDestructiveTarget(_targetSsdDisk);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message, "System Protection Active", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Over-Provisioning is blocked on the system disk.", "System Protection Active", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 

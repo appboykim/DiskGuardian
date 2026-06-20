@@ -53,7 +53,7 @@ namespace DiskGuardian.Services
         public void ValidateDestructiveTarget(DiskInfo disk)
         {
             // Administrator privilege check — diskpart silently fails without elevation
-            var identity = WindowsIdentity.GetCurrent();
+            using var identity = WindowsIdentity.GetCurrent();
             var principal = new WindowsPrincipal(identity);
             if (!principal.IsInRole(WindowsBuiltInRole.Administrator))
             {

@@ -132,7 +132,8 @@ namespace DiskGuardian.ViewModels
                        label.Contains("SYSTEM") ||
                        label.Contains("WINRE") ||
                        label.Contains("RECOVERY") ||
-                       label.Contains("WINDOWS");
+                       label.Contains("WINDOWS") ||
+                       label.Contains("OS");
             }
         }
 
