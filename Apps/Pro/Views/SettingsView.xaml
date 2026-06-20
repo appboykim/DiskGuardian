@@ -1,0 +1,140 @@
+<UserControl x:Class="DiskGuardian.Pro.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:services="clr-namespace:DiskGuardian.Core.Services;assembly=DiskGuardian.Core"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="940">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,15">
+            <TextBlock Text="{Binding [Settings.Title], Source={x:Static services:LocalizationService.Instance}}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
+            <TextBlock Text="{Binding [Settings.Subtitle], Source={x:Static services:LocalizationService.Instance}}" FontSize="11.5" Foreground="{StaticResource TextBrushSecondary}" Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="340"/>
+            </Grid.ColumnDefinitions>
+
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,12,0">
+                <StackPanel>
+                    <Border Style="{StaticResource DgCard}" Margin="0,0,0,12" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="{Binding [Settings.SecuritySection], Source={x:Static services:LocalizationService.Instance}}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextBrushSecondary}" Margin="2,0,0,15"/>
+
+                            <CheckBox Content="{Binding [Settings.ProtectSystemDisk], Source={x:Static services:LocalizationService.Instance}}"
+                                      IsChecked="{Binding ProtectSystemDisk}"
+                                      Style="{StaticResource {x:Type CheckBox}}" Margin="5,0,0,15"/>
+                            <TextBlock Text="{Binding [Settings.ProtectSystemDiskHelp], Source={x:Static services:LocalizationService.Instance}}" FontSize="10" Foreground="{StaticResource TextBrushSecondary}" Margin="25,-10,0,15" TextWrapping="Wrap"/>
+
+                            <CheckBox Content="{Binding [Settings.DoubleConfirm], Source={x:Static services:LocalizationService.Instance}}"
+                                      IsChecked="{Binding RequireDoubleConfirmation}"
+                                      Style="{StaticResource {x:Type CheckBox}}" Margin="5,0,0,15"/>
+                            <TextBlock Text="{Binding [Settings.DoubleConfirmHelp], Source={x:Static services:LocalizationService.Instance}}" FontSize="10" Foreground="{StaticResource TextBrushSecondary}" Margin="25,-10,0,15" TextWrapping="Wrap"/>
+
+                            <CheckBox Content="{Binding [Settings.AutoCertificates], Source={x:Static services:LocalizationService.Instance}}"
+                                      IsChecked="{Binding AutoGenerateCertificates}"
+                                      Style="{StaticResource {x:Type CheckBox}}" Margin="5,0,0,5"/>
+                            <TextBlock Text="{Binding [Settings.AutoCertificatesHelp], Source={x:Static services:LocalizationService.Instance}}" FontSize="10" Foreground="{StaticResource TextBrushSecondary}" Margin="25,-2,0,5" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource DgCard}" Margin="0,0,0,15" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="{Binding [Settings.PreferencesSection], Source={x:Static services:LocalizationService.Instance}}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextBrushSecondary}" Margin="2,0,0,15"/>
+
+                            <StackPanel Margin="5,0,0,15">
+                                <TextBlock Text="{Binding [Settings.TemperatureUnit], Source={x:Static services:LocalizationService.Instance}}" FontSize="11.5" Foreground="{StaticResource TextBrushPrimary}" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="15"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <RadioButton Grid.Column="0" Content="{Binding [Settings.Celsius], Source={x:Static services:LocalizationService.Instance}}" IsChecked="{Binding IsCelsius}" Style="{StaticResource {x:Type RadioButton}}"/>
+                                    <RadioButton Grid.Column="2" Content="{Binding [Settings.Fahrenheit], Source={x:Static services:LocalizationService.Instance}}" IsChecked="{Binding IsFahrenheit}" Style="{StaticResource {x:Type RadioButton}}"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <Grid Margin="5,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="180"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding [Settings.Language], Source={x:Static services:LocalizationService.Instance}}" FontSize="11.5" Foreground="{StaticResource TextBrushPrimary}"/>
+                                    <TextBlock Text="{Binding [Settings.LanguageHelp], Source={x:Static services:LocalizationService.Instance}}" FontSize="9.5" Foreground="{StaticResource TextBrushSecondary}" Margin="0,1,0,0"/>
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" Height="28" VerticalAlignment="Center" Style="{StaticResource {x:Type ComboBox}}"/>
+                            </Grid>
+
+                            <Grid Margin="5,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="180"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding [Settings.RefreshInterval], Source={x:Static services:LocalizationService.Instance}}" FontSize="11.5" Foreground="{StaticResource TextBrushPrimary}"/>
+                                    <TextBlock Text="{Binding [Settings.RefreshIntervalHelp], Source={x:Static services:LocalizationService.Instance}}" FontSize="9.5" Foreground="{StaticResource TextBrushSecondary}" Margin="0,1,0,0"/>
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding RefreshIntervals}" SelectedItem="{Binding SelectedRefreshInterval}" Height="28" VerticalAlignment="Center" Style="{StaticResource {x:Type ComboBox}}"/>
+                            </Grid>
+
+                            <Grid Margin="5,0,0,5">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="180"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding [Settings.UpdateChannel], Source={x:Static services:LocalizationService.Instance}}" FontSize="11.5" Foreground="{StaticResource TextBrushPrimary}"/>
+                                    <TextBlock Text="{Binding [Settings.UpdateChannelHelp], Source={x:Static services:LocalizationService.Instance}}" FontSize="9.5" Foreground="{StaticResource TextBrushSecondary}" Margin="0,1,0,0"/>
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding UpdateChannels}" SelectedItem="{Binding SelectedUpdateChannel}" Height="28" VerticalAlignment="Center" Style="{StaticResource {x:Type ComboBox}}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Style="{StaticResource BtnPrimary}" Content="{Binding [Settings.Save], Source={x:Static services:LocalizationService.Instance}}" Height="36" FontSize="12.5" FontWeight="Bold" MinWidth="200" HorizontalAlignment="Left"
+                            Command="{Binding SaveSettingsCommand}"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Grid.Column="1" Style="{StaticResource DgCard}" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="{Binding [Settings.SystemInfo], Source={x:Static services:LocalizationService.Instance}}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextBrushSecondary}" Margin="2,0,0,15"/>
+
+                    <StackPanel Grid.Row="1" Margin="2,0,0,0">
+                        <TextBlock Text="{Binding [Settings.SoftwareVersion], Source={x:Static services:LocalizationService.Instance}}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextBrushMuted}" Margin="0,0,0,2"/>
+                        <TextBlock Text="{Binding AppVersion}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,15"/>
+
+                        <TextBlock Text="{Binding [Settings.LicenseSubscription], Source={x:Static services:LocalizationService.Instance}}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextBrushMuted}" Margin="0,0,0,2"/>
+                        <TextBlock Text="{Binding LicenseStatus}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrushPrimary}" Margin="0,0,0,15"/>
+
+                        <TextBlock Text="{Binding [Settings.LicenseExpiration], Source={x:Static services:LocalizationService.Instance}}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextBrushMuted}" Margin="0,0,0,2"/>
+                        <TextBlock Text="{Binding LicenseExpiry}" FontSize="11.5" Foreground="{StaticResource TextBrushPrimary}" Margin="0,0,0,15" FontFamily="{StaticResource MonoFont}"/>
+
+                        <TextBlock Text="{Binding [Settings.LicensedOrganization], Source={x:Static services:LocalizationService.Instance}}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextBrushMuted}" Margin="0,0,0,2"/>
+                        <TextBlock Text="{Binding LicenseHolder}" FontSize="11.5" Foreground="{StaticResource TextBrushPrimary}" Margin="0,0,0,10"/>
+                    </StackPanel>
+
+                    <Button Grid.Row="3" Style="{StaticResource BtnSecondary}" Content="{Binding [Settings.CheckUpdates], Source={x:Static services:LocalizationService.Instance}}" Height="36" FontSize="11.5" FontWeight="Bold"
+                            Command="{Binding CheckForUpdatesCommand}" IsEnabled="{Binding IsNotCheckingUpdates}"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
