@@ -23,6 +23,13 @@ namespace DiskGuardian.ViewModels
         private int _formatProgress;
         private string _statusText = "Ready";
 
+        // Resize panel state
+        private long _resizeShrinkMb;
+        private long _resizeExtendMb;
+        private long _resizeMaxShrinkMb;
+        private long _resizeMaxExtendMb;
+        private bool _isResizePanelVisible;
+
         public ObservableCollection<DiskInfo> Disks
         {
             get => _disks;
@@ -65,12 +72,18 @@ namespace DiskGuardian.ViewModels
         public PartitionInfo SelectedPartition
         {
             get => _selectedPartition;
-            set 
-            { 
-                _selectedPartition = value; 
-                OnPropertyChanged(); 
+            set
+            {
+                _selectedPartition = value;
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(IsSystemPartition));
                 OnPropertyChanged(nameof(CanFormatPartition));
+                OnPropertyChanged(nameof(CanDeletePartition));
+                OnPropertyChanged(nameof(ResizeCurrentSizeText));
+                OnPropertyChanged(nameof(ResizeFreeText));
+                IsResizePanelVisible = false;
+                UpdateResizeLimits();
+                CommandManager.InvalidateRequerySuggested();
             }
         }
 
@@ -108,6 +121,74 @@ namespace DiskGuardian.ViewModels
             get => _statusText;
             set { _statusText = value; OnPropertyChanged(); }
         }
+
+        public bool IsResizePanelVisible
+        {
+            get => _isResizePanelVisible;
+            set { _isResizePanelVisible = value; OnPropertyChanged(); }
+        }
+
+        public long ResizeMaxShrinkMb
+        {
+            get => _resizeMaxShrinkMb;
+            private set { _resizeMaxShrinkMb = value; OnPropertyChanged(); }
+        }
+
+        public long ResizeMaxExtendMb
+        {
+            get => _resizeMaxExtendMb;
+            private set { _resizeMaxExtendMb = value; OnPropertyChanged(); }
+        }
+
+        public long ResizeShrinkMb
+        {
+            get => _resizeShrinkMb;
+            set
+            {
+                long clamped = Math.Max(0, Math.Min(value, ResizeMaxShrinkMb));
+                if (_resizeShrinkMb != clamped)
+                {
+                    _resizeShrinkMb = clamped;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(ResizeShrinkSlider));
+                }
+            }
+        }
+
+        public double ResizeShrinkSlider
+        {
+            get => ResizeMaxShrinkMb > 0 ? (double)ResizeShrinkMb / ResizeMaxShrinkMb * 100 : 0;
+            set => ResizeShrinkMb = (long)(value / 100.0 * ResizeMaxShrinkMb);
+        }
+
+        public long ResizeExtendMb
+        {
+            get => _resizeExtendMb;
+            set
+            {
+                long clamped = Math.Max(0, Math.Min(value, ResizeMaxExtendMb));
+                if (_resizeExtendMb != clamped)
+                {
+                    _resizeExtendMb = clamped;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(ResizeExtendSlider));
+                }
+            }
+        }
+
+        public double ResizeExtendSlider
+        {
+            get => ResizeMaxExtendMb > 0 ? (double)ResizeExtendMb / ResizeMaxExtendMb * 100 : 0;
+            set => ResizeExtendMb = (long)(value / 100.0 * ResizeMaxExtendMb);
+        }
+
+        public string ResizeCurrentSizeText => SelectedPartition != null
+            ? $"현재 크기: {SelectedPartition.SizeBytes / 1024.0 / 1024.0 / 1024.0:F1} GB"
+            : string.Empty;
+
+        public string ResizeFreeText => SelectedPartition != null
+            ? $"여유 공간: {SelectedPartition.FreeBytes / 1024.0 / 1024.0 / 1024.0:F1} GB"
+            : string.Empty;
 
         public bool IsSystemPartition
         {
@@ -171,6 +252,10 @@ namespace DiskGuardian.ViewModels
         public ICommand FormatPartitionCommand { get; }
         public ICommand DeletePartitionCommand { get; }
         public ICommand ConvertGptMbrCommand { get; }
+        public ICommand OpenResizePanelCommand { get; }
+        public ICommand ApplyShrinkCommand { get; }
+        public ICommand ApplyExtendCommand { get; }
+        public ICommand CloseResizePanelCommand { get; }
 
         public PartitionManagerViewModel()
         {
@@ -180,6 +265,10 @@ namespace DiskGuardian.ViewModels
             FormatPartitionCommand = new RelayCommand(o => FormatPartition(), o => CanFormatPartition);
             DeletePartitionCommand = new RelayCommand(o => DeletePartition(), o => CanDeletePartition);
             ConvertGptMbrCommand = new RelayCommand(o => ConvertGptMbr(), o => CanConvertDiskStyle);
+            OpenResizePanelCommand = new RelayCommand(o => OpenResizePanel(), o => CanFormatPartition);
+            ApplyShrinkCommand = new RelayCommand(o => ApplyShrink(), o => CanFormatPartition && ResizeShrinkMb > 0 && !IsFormatting);
+            ApplyExtendCommand = new RelayCommand(o => ApplyExtend(), o => CanFormatPartition && ResizeExtendMb > 0 && ResizeMaxExtendMb > 0 && !IsFormatting);
+            CloseResizePanelCommand = new RelayCommand(o => { IsResizePanelVisible = false; });
         }
 
         private void LoadDisks()
@@ -390,6 +479,169 @@ namespace DiskGuardian.ViewModels
                 {
                     IsFormatting = false;
                 }
+            }
+        }
+
+        private void UpdateResizeLimits()
+        {
+            if (SelectedPartition == null)
+            {
+                ResizeMaxShrinkMb = 0;
+                ResizeMaxExtendMb = 0;
+                ResizeShrinkMb = 0;
+                ResizeExtendMb = 0;
+                return;
+            }
+
+            // Max shrink = free space on the partition minus 512 MB safety margin
+            long freeWithMargin = SelectedPartition.FreeBytes - (512L * 1024 * 1024);
+            ResizeMaxShrinkMb = Math.Max(0, freeWithMargin / 1024 / 1024);
+
+            // Max extend = unallocated space on the disk
+            long totalAllocated = 0;
+            if (SelectedDisk != null)
+            {
+                foreach (var p in SelectedDisk.Partitions)
+                    totalAllocated += p.SizeBytes;
+                long unallocated = SelectedDisk.SizeBytes - totalAllocated;
+                ResizeMaxExtendMb = Math.Max(0, unallocated / 1024 / 1024);
+            }
+            else
+            {
+                ResizeMaxExtendMb = 0;
+            }
+
+            ResizeShrinkMb = 0;
+            ResizeExtendMb = 0;
+        }
+
+        private void OpenResizePanel()
+        {
+            UpdateResizeLimits();
+            IsResizePanelVisible = true;
+        }
+
+        private async void ApplyShrink()
+        {
+            if (SelectedPartition == null || ResizeShrinkMb <= 0) return;
+
+            string driveLetter = SelectedPartition.Name.Replace(":", "").Trim();
+            if (string.IsNullOrEmpty(driveLetter) || driveLetter.Length != 1)
+            {
+                StatusText = "Shrink blocked: partition has no drive letter (EFI/Recovery volumes cannot be resized).";
+                return;
+            }
+
+            var confirm = MessageBox.Show(
+                $"Shrink volume {SelectedPartition.Name} by {ResizeShrinkMb:N0} MB?\n\nThis will reduce the partition by reclaiming unneeded free space. No data will be lost.",
+                "Confirm Shrink", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes) return;
+
+            IsFormatting = true;
+            FormatProgress = 0;
+            StatusText = $"Shrinking volume {SelectedPartition.Name} by {ResizeShrinkMb:N0} MB...";
+
+            try
+            {
+                _auditLogService.Append("WARNING", "PARTITION", "0x4301",
+                    $"Shrink started. Volume={SelectedPartition.Name}, ShrinkMb={ResizeShrinkMb}.");
+
+                string script = $"select volume {driveLetter}\nshrink desired={ResizeShrinkMb} minimum={ResizeShrinkMb}\n";
+                var shrinkTask = RunDiskpartCommandAsync(script);
+
+                for (int i = 0; i <= 90; i += 15)
+                {
+                    if (shrinkTask.IsCompleted) break;
+                    FormatProgress = i;
+                    await Task.Delay(300);
+                }
+
+                var (success, output) = await shrinkTask;
+                if (success)
+                {
+                    FormatProgress = 100;
+                    StatusText = $"Volume {SelectedPartition.Name} successfully shrunk by {ResizeShrinkMb:N0} MB.";
+                    _auditLogService.Append("INFO", "PARTITION", "0x4302",
+                        $"Shrink completed. Volume={SelectedPartition.Name}, ShrinkMb={ResizeShrinkMb}.");
+                    IsResizePanelVisible = false;
+                    LoadDisks();
+                }
+                else
+                {
+                    throw new Exception($"diskpart shrink failed:\n{output}");
+                }
+            }
+            catch (Exception ex)
+            {
+                StatusText = $"Shrink Error: {ex.Message}";
+                _auditLogService.Append("ERROR", "PARTITION", "0x4303",
+                    $"Shrink failed. Volume={SelectedPartition.Name}, Error={ex.Message}.");
+            }
+            finally
+            {
+                IsFormatting = false;
+            }
+        }
+
+        private async void ApplyExtend()
+        {
+            if (SelectedPartition == null || ResizeExtendMb <= 0) return;
+
+            string driveLetter = SelectedPartition.Name.Replace(":", "").Trim();
+            if (string.IsNullOrEmpty(driveLetter) || driveLetter.Length != 1)
+            {
+                StatusText = "Extend blocked: partition has no drive letter.";
+                return;
+            }
+
+            var confirm = MessageBox.Show(
+                $"Extend volume {SelectedPartition.Name} by {ResizeExtendMb:N0} MB?\n\nThis will use unallocated space on the disk.",
+                "Confirm Extend", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes) return;
+
+            IsFormatting = true;
+            FormatProgress = 0;
+            StatusText = $"Extending volume {SelectedPartition.Name} by {ResizeExtendMb:N0} MB...";
+
+            try
+            {
+                _auditLogService.Append("WARNING", "PARTITION", "0x4401",
+                    $"Extend started. Volume={SelectedPartition.Name}, ExtendMb={ResizeExtendMb}.");
+
+                string script = $"select volume {driveLetter}\nextend size={ResizeExtendMb}\n";
+                var extendTask = RunDiskpartCommandAsync(script);
+
+                for (int i = 0; i <= 90; i += 15)
+                {
+                    if (extendTask.IsCompleted) break;
+                    FormatProgress = i;
+                    await Task.Delay(300);
+                }
+
+                var (success, output) = await extendTask;
+                if (success)
+                {
+                    FormatProgress = 100;
+                    StatusText = $"Volume {SelectedPartition.Name} successfully extended by {ResizeExtendMb:N0} MB.";
+                    _auditLogService.Append("INFO", "PARTITION", "0x4402",
+                        $"Extend completed. Volume={SelectedPartition.Name}, ExtendMb={ResizeExtendMb}.");
+                    IsResizePanelVisible = false;
+                    LoadDisks();
+                }
+                else
+                {
+                    throw new Exception($"diskpart extend failed:\n{output}");
+                }
+            }
+            catch (Exception ex)
+            {
+                StatusText = $"Extend Error: {ex.Message}";
+                _auditLogService.Append("ERROR", "PARTITION", "0x4403",
+                    $"Extend failed. Volume={SelectedPartition.Name}, Error={ex.Message}.");
+            }
+            finally
+            {
+                IsFormatting = false;
             }
         }
 

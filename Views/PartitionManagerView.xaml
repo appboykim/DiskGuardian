@@ -91,6 +91,7 @@
                     <RowDefinition Height="Auto"/> <!-- Partition Layout Map Graphic -->
                     <RowDefinition Height="Auto"/> <!-- Partition Operation Control Panel -->
                     <RowDefinition Height="*"/>    <!-- Partition List Grid -->
+                    <RowDefinition Height="Auto"/> <!-- Resize Panel -->
                 </Grid.RowDefinitions>
 
                 <!-- 1. Partition Map Graphic Board -->
@@ -262,6 +263,10 @@
                                         Command="{Binding DeletePartitionCommand}"
                                         Visibility="{Binding IsNotFormatting, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
+                                <Button Style="{StaticResource BtnSecondary}" Content="Resize Volume" Width="115" Height="36" Margin="0,0,8,0"
+                                        Command="{Binding OpenResizePanelCommand}"
+                                        Visibility="{Binding IsNotFormatting, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
                                 <Button Style="{StaticResource BtnSecondary}" Content="Convert GPT/MBR" Width="130" Height="36"
                                         Command="{Binding ConvertGptMbrCommand}"
                                         Visibility="{Binding IsNotFormatting, Converter={StaticResource BooleanToVisibilityConverter}}"/>
@@ -381,6 +386,89 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                         </ScrollViewer>
+                    </Grid>
+                </Border>
+                <!-- 4. Resize Panel (visible only when OpenResizePanelCommand is triggered) -->
+                <Border Grid.Row="3" Style="{StaticResource DgCard}" Margin="0,12,0,0" Padding="15"
+                        Visibility="{Binding IsResizePanelVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <Grid Grid.Row="0" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="RESIZE VOLUME" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextBrushSecondary}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <TextBlock Text="{Binding ResizeCurrentSizeText}" FontSize="12" Foreground="{StaticResource TextBrushPrimary}" Margin="0,0,20,0"/>
+                                    <TextBlock Text="{Binding ResizeFreeText}" FontSize="12" Foreground="{StaticResource TextBrushSecondary}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Button Style="{StaticResource BtnSecondary}" Content="✕ Close" Width="70" Height="28"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                                    Command="{Binding CloseResizePanelCommand}"/>
+                        </Grid>
+
+                        <!-- Shrink Row -->
+                        <Border Grid.Row="1" Background="#141A22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,12" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="100"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="SHRINK" FontSize="10" FontWeight="Bold" Foreground="{StaticResource WarningBrush}"/>
+                                    <TextBlock Text="축소" FontSize="9" Foreground="{StaticResource TextBrushMuted}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Slider Grid.Column="1" Minimum="0" Maximum="100"
+                                        Value="{Binding ResizeShrinkSlider, Mode=TwoWay}"
+                                        VerticalAlignment="Center" Margin="10,0"/>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <TextBox Width="70" Height="28" Background="#0E1117" Foreground="{StaticResource TextBrushPrimary}"
+                                             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                             Text="{Binding ResizeShrinkMb, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                             FontFamily="{StaticResource MonoFont}" Padding="4,0"/>
+                                    <TextBlock Text=" MB" FontSize="12" Foreground="{StaticResource TextBrushSecondary}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Button Grid.Column="3" Style="{StaticResource BtnSecondary}" Content="Apply Shrink" Height="32"
+                                        Command="{Binding ApplyShrinkCommand}"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Extend Row -->
+                        <Border Grid.Row="2" Background="#141A22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="100"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="EXTEND" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                                    <TextBlock Text="확장" FontSize="9" Foreground="{StaticResource TextBrushMuted}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Slider Grid.Column="1" Minimum="0" Maximum="100"
+                                        Value="{Binding ResizeExtendSlider, Mode=TwoWay}"
+                                        VerticalAlignment="Center" Margin="10,0"/>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <TextBox Width="70" Height="28" Background="#0E1117" Foreground="{StaticResource TextBrushPrimary}"
+                                             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                             Text="{Binding ResizeExtendMb, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                             FontFamily="{StaticResource MonoFont}" Padding="4,0"/>
+                                    <TextBlock Text=" MB" FontSize="12" Foreground="{StaticResource TextBrushSecondary}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Button Grid.Column="3" Style="{StaticResource BtnPrimary}" Content="Apply Extend" Height="32"
+                                        Command="{Binding ApplyExtendCommand}"/>
+                            </Grid>
+                        </Border>
                     </Grid>
                 </Border>
             </Grid>
