@@ -5,6 +5,8 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using DiskGuardian.Models;
 
 namespace DiskGuardian.Services
@@ -352,7 +354,7 @@ namespace DiskGuardian.Services
                 contentControl.Content = TranslateLiteral(original);
             }
 
-            int childCount = LogicalTreeHelper.GetChildren(root) is var children ? 0 : 0;
+            int childCount = 0;
             foreach (object child in LogicalTreeHelper.GetChildren(root))
             {
                 if (child is DependencyObject dependencyObject)
@@ -364,6 +366,11 @@ namespace DiskGuardian.Services
 
             if (childCount == 0)
             {
+                if (root is not Visual and not Visual3D)
+                {
+                    return;
+                }
+
                 int visualChildren = System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);
                 for (int i = 0; i < visualChildren; i++)
                 {
