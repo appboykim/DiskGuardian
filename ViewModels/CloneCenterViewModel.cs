@@ -12,7 +12,6 @@ namespace DiskGuardian.ViewModels
 {
     public class CloneCenterViewModel : ViewModelBase
     {
-        private readonly DiskService _diskService;
         private readonly AuditLogService _auditLogService;
         private ObservableCollection<DiskInfo> _disks;
         private DiskInfo _selectedSourceDisk;
@@ -181,16 +180,15 @@ namespace DiskGuardian.ViewModels
 
         public CloneCenterViewModel()
         {
-            _diskService = new DiskService();
             _auditLogService = new AuditLogService();
-            LoadDisks();
             StartCloneCommand = new RelayCommand(async o => await StartCloningAsync(), o => CanStartClone);
             CancelCloneCommand = new RelayCommand(o => CancelCloning(), o => IsCloning);
+            _ = LoadDisksAsync();
         }
 
-        private void LoadDisks()
+        private async Task LoadDisksAsync()
         {
-            var diskList = _diskService.GetDisks();
+            var diskList = await DiskCache.Instance.GetDisksAsync();
             Disks = new ObservableCollection<DiskInfo>(diskList);
             if (Disks.Count > 0)
             {

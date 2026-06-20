@@ -12,7 +12,6 @@ namespace DiskGuardian.ViewModels
 {
     public class NVMeCenterViewModel : ViewModelBase
     {
-        private readonly DiskService _diskService;
         private readonly AuditLogService _auditLogService;
         private DiskInfo? _targetNvmeDisk;
 
@@ -89,9 +88,8 @@ namespace DiskGuardian.ViewModels
 
         public NVMeCenterViewModel()
         {
-            _diskService = new DiskService();
             _auditLogService = new AuditLogService();
-            LoadControllerInfo();
+            _ = LoadControllerInfoAsync();
 
             // Windows exposes Clear-Disk -Sanitize without a selectable sanitize method.
             StartCryptoEraseCommand = new RelayCommand(_ => RunSanitizeActual("Windows Sanitize"), _ => !IsSanitizing && _targetNvmeDisk != null);
@@ -99,9 +97,9 @@ namespace DiskGuardian.ViewModels
             CancelSanitizeCommand = new RelayCommand(_ => CancelSanitize(), _ => IsSanitizing);
         }
 
-        private void LoadControllerInfo()
+        private async Task LoadControllerInfoAsync()
         {
-            var disks = _diskService.GetDisks();
+            var disks = await DiskCache.Instance.GetDisksAsync();
             foreach (var disk in disks)
             {
                 if ((disk.Type == "NVMe" || disk.Model.Contains("NVMe", StringComparison.OrdinalIgnoreCase)) &&

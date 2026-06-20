@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 using DiskGuardian.MVVM;
 using DiskGuardian.Models;
 using DiskGuardian.Services;
@@ -8,7 +9,6 @@ namespace DiskGuardian.ViewModels
 {
     public class SmartMonitorViewModel : ViewModelBase
     {
-        private readonly DiskService _diskService;
         private ObservableCollection<DiskInfo> _disks;
         private DiskInfo _selectedDisk;
         private List<SmartAttribute> _smartAttributes;
@@ -49,13 +49,12 @@ namespace DiskGuardian.ViewModels
 
         public SmartMonitorViewModel()
         {
-            _diskService = new DiskService();
-            LoadDisks();
+            _ = LoadDisksAsync();
         }
 
-        private void LoadDisks()
+        private async Task LoadDisksAsync()
         {
-            var diskList = _diskService.GetDisks();
+            var diskList = await DiskCache.Instance.GetDisksAsync();
             Disks = new ObservableCollection<DiskInfo>(diskList);
             if (Disks.Count > 0)
             {

@@ -14,7 +14,6 @@ namespace DiskGuardian.ViewModels
 {
     public class BenchmarkLabViewModel : ViewModelBase
     {
-        private readonly DiskService _diskService;
         private readonly AuditLogService _auditLogService;
         private ObservableCollection<DiskInfo> _disks = new();
         private DiskInfo? _selectedDisk;
@@ -177,19 +176,17 @@ namespace DiskGuardian.ViewModels
 
         public BenchmarkLabViewModel()
         {
-            _diskService = new DiskService();
             _auditLogService = new AuditLogService();
             _history = new ObservableCollection<BenchmarkResult>();
             History = _history;
-            LoadDisks();
-
             StartBenchmarkCommand = new RelayCommand(o => _ = StartBenchmarkAsync(), o => !IsTesting && SelectedDisk != null);
             CancelBenchmarkCommand = new RelayCommand(o => CancelBenchmark(), o => IsTesting);
+            _ = LoadDisksAsync();
         }
 
-        private void LoadDisks()
+        private async Task LoadDisksAsync()
         {
-            var diskList = _diskService.GetDisks();
+            var diskList = await DiskCache.Instance.GetDisksAsync();
             Disks = new ObservableCollection<DiskInfo>(diskList);
             if (Disks.Count > 0)
             {

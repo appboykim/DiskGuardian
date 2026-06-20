@@ -14,7 +14,6 @@ namespace DiskGuardian.ViewModels
 {
     public class SsdToolboxViewModel : ViewModelBase
     {
-        private readonly DiskService _diskService;
         private readonly AuditLogService _auditLogService;
         private DiskInfo? _targetSsdDisk;
 
@@ -109,9 +108,8 @@ namespace DiskGuardian.ViewModels
 
         public SsdToolboxViewModel()
         {
-            _diskService = new DiskService();
             _auditLogService = new AuditLogService();
-            LoadSsdInfo();
+            _ = LoadSsdInfoAsync();
 
             StartTrimCommand = new RelayCommand(_ => RunTrimOptimizationActual(), _ => !IsOptimizing && _targetSsdDisk != null);
             ApplyOpCommand = new RelayCommand(_ => ApplyOpConfigurationActual(), _ => !IsOptimizing && _targetSsdDisk != null);
@@ -119,9 +117,9 @@ namespace DiskGuardian.ViewModels
             DecreaseOpCommand = new RelayCommand(_ => { if (OpPercent > 0) OpPercent -= 5; });
         }
 
-        private void LoadSsdInfo()
+        private async Task LoadSsdInfoAsync()
         {
-            var disks = _diskService.GetDisks();
+            var disks = await DiskCache.Instance.GetDisksAsync();
             _targetSsdDisk = disks.FirstOrDefault(d => d.IsRealDevice && (d.Type == "SSD" || d.Type == "NVMe"));
 
             if (_targetSsdDisk == null)

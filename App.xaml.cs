@@ -27,6 +27,9 @@ namespace DiskGuardian
             try
             {
                 LocalizationService.Instance.Initialize(new SettingsService().Load());
+                // Kick off WMI disk scan on a background thread immediately so data
+                // is ready (or nearly ready) by the time the user navigates to any view.
+                DiskCache.Instance.BeginWarmup();
                 base.OnStartup(e);
                 var mainWindow = new MainWindow();
                 mainWindow.Show();

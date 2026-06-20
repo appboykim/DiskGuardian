@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using DiskGuardian.Models;
 using DiskGuardian.MVVM;
 using DiskGuardian.Services;
@@ -8,7 +9,6 @@ namespace DiskGuardian.ViewModels
 {
     public class DashboardViewModel : ViewModelBase
     {
-        private readonly DiskService _diskService;
         private List<DiskInfo> _disks = new();
 
         public List<DiskInfo> Disks
@@ -55,14 +55,13 @@ namespace DiskGuardian.ViewModels
 
         public DashboardViewModel()
         {
-            _diskService = new DiskService();
-            LoadData();
+            _ = LoadDataAsync();
         }
 
-        public void LoadData()
+        public async Task LoadDataAsync()
         {
-            Disks = _diskService.GetDisks();
-            OnPropertyChanged(string.Empty); // Refresh all property bindings
+            Disks = await DiskCache.Instance.GetDisksAsync();
+            OnPropertyChanged(string.Empty);
         }
 
         private string FormatCapacity(long bytes)

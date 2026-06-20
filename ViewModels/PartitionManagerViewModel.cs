@@ -13,7 +13,6 @@ namespace DiskGuardian.ViewModels
 {
     public class PartitionManagerViewModel : ViewModelBase
     {
-        private readonly DiskService _diskService;
         private readonly AuditLogService _auditLogService;
         private ObservableCollection<DiskInfo> _disks;
         private DiskInfo _selectedDisk;
@@ -259,9 +258,8 @@ namespace DiskGuardian.ViewModels
 
         public PartitionManagerViewModel()
         {
-            _diskService = new DiskService();
             _auditLogService = new AuditLogService();
-            LoadDisks();
+            _ = LoadDisksAsync();
             FormatPartitionCommand = new RelayCommand(o => FormatPartition(), o => CanFormatPartition);
             DeletePartitionCommand = new RelayCommand(o => DeletePartition(), o => CanDeletePartition);
             ConvertGptMbrCommand = new RelayCommand(o => ConvertGptMbr(), o => CanConvertDiskStyle);
@@ -271,9 +269,19 @@ namespace DiskGuardian.ViewModels
             CloseResizePanelCommand = new RelayCommand(o => { IsResizePanelVisible = false; });
         }
 
-        private void LoadDisks()
+        private async Task LoadDisksAsync()
         {
-            var diskList = _diskService.GetDisks();
+            var diskList = await DiskCache.Instance.GetDisksAsync();
+            Disks = new ObservableCollection<DiskInfo>(diskList);
+            if (Disks.Count > 0)
+            {
+                SelectedDisk = Disks[0];
+            }
+        }
+
+        private async Task RefreshDisksAsync()
+        {
+            var diskList = await DiskCache.Instance.RefreshAsync();
             Disks = new ObservableCollection<DiskInfo>(diskList);
             if (Disks.Count > 0)
             {
@@ -395,7 +403,7 @@ namespace DiskGuardian.ViewModels
                         "PARTITION",
                         "0x4002",
                         $"Format completed. Volume={SelectedPartition.Name}, Label={SelectedPartition.Label}, FileSystem={fsType}.");
-                    LoadDisks(); // WMI Reload
+                    await RefreshDisksAsync();
                 }
                 else
                 {
@@ -459,7 +467,7 @@ namespace DiskGuardian.ViewModels
                             "0x4102",
                             $"Delete volume completed. Volume={SelectedPartition.Name}, Label={SelectedPartition.Label}.");
                         MessageBox.Show($"Partition volume {SelectedPartition.Name} has been successfully deleted.", "Volume Deleted", MessageBoxButton.OK, MessageBoxImage.Information);
-                        LoadDisks(); // WMI Reload
+                        await RefreshDisksAsync();
                     }
                     else
                     {
@@ -564,7 +572,7 @@ namespace DiskGuardian.ViewModels
                     _auditLogService.Append("INFO", "PARTITION", "0x4302",
                         $"Shrink completed. Volume={SelectedPartition.Name}, ShrinkMb={ResizeShrinkMb}.");
                     IsResizePanelVisible = false;
-                    LoadDisks();
+                    await RefreshDisksAsync();
                 }
                 else
                 {
@@ -626,7 +634,7 @@ namespace DiskGuardian.ViewModels
                     _auditLogService.Append("INFO", "PARTITION", "0x4402",
                         $"Extend completed. Volume={SelectedPartition.Name}, ExtendMb={ResizeExtendMb}.");
                     IsResizePanelVisible = false;
-                    LoadDisks();
+                    await RefreshDisksAsync();
                 }
                 else
                 {
@@ -700,7 +708,7 @@ namespace DiskGuardian.ViewModels
                             "0x4202",
                             $"Disk style conversion completed. Disk={SelectedDisk.Index}, TargetStyle={targetStyle}.");
                         MessageBox.Show($"Disk partition table format successfully converted to {targetStyle}.", "Conversion Complete", MessageBoxButton.OK, MessageBoxImage.Information);
-                        LoadDisks(); // WMI Reload
+                        await RefreshDisksAsync();
                     }
                     else
                     {

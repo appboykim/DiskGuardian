@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using DiskGuardian.Models;
 using DiskGuardian.MVVM;
 using DiskGuardian.Services;
@@ -8,7 +9,6 @@ namespace DiskGuardian.ViewModels
 {
     public class DiskManagerViewModel : ViewModelBase
     {
-        private readonly DiskService _diskService;
         private List<DiskInfo> _disks = new();
         private DiskInfo? _selectedDisk;
 
@@ -39,13 +39,12 @@ namespace DiskGuardian.ViewModels
 
         public DiskManagerViewModel()
         {
-            _diskService = new DiskService();
-            LoadData();
+            _ = LoadDataAsync();
         }
 
-        public void LoadData()
+        public async Task LoadDataAsync()
         {
-            Disks = _diskService.GetDisks();
+            Disks = await DiskCache.Instance.GetDisksAsync();
             SelectedDisk = Disks.FirstOrDefault();
         }
     }

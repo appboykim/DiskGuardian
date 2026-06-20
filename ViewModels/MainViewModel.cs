@@ -13,22 +13,21 @@ namespace DiskGuardian.ViewModels
             set => SetProperty(ref _currentView, value);
         }
 
-        // Sub ViewModels (13 items)
-        public DashboardViewModel DashboardVM { get; }
-        public DiskManagerViewModel DiskManagerVM { get; }
-        public SecureEraseViewModel SecureEraseVM { get; }
-        public NVMeCenterViewModel NVMeCenterVM { get; }
-        public SsdToolboxViewModel SsdToolboxVM { get; }
-        public SmartMonitorViewModel SmartMonitorVM { get; }
-        public BenchmarkLabViewModel BenchmarkLabVM { get; }
-        public PartitionManagerViewModel PartitionManagerVM { get; }
-        public CloneCenterViewModel CloneCenterVM { get; }
-        public WinpeBuilderViewModel WinpeBuilderVM { get; }
-        public ReportsViewModel ReportsVM { get; }
-        public LogsViewModel LogsVM { get; }
-        public SettingsViewModel SettingsVM { get; }
+        // Lazily instantiated — created only on first navigation to that screen
+        private DashboardViewModel? _dashboardVM;
+        private DiskManagerViewModel? _diskManagerVM;
+        private SecureEraseViewModel? _secureEraseVM;
+        private NVMeCenterViewModel? _nvmeCenterVM;
+        private SsdToolboxViewModel? _ssdToolboxVM;
+        private SmartMonitorViewModel? _smartMonitorVM;
+        private BenchmarkLabViewModel? _benchmarkLabVM;
+        private PartitionManagerViewModel? _partitionManagerVM;
+        private CloneCenterViewModel? _cloneCenterVM;
+        private WinpeBuilderViewModel? _winpeBuilderVM;
+        private ReportsViewModel? _reportsVM;
+        private LogsViewModel? _logsVM;
+        private SettingsViewModel? _settingsVM;
 
-        // Commands (13 items)
         public ICommand ShowDashboardCommand { get; }
         public ICommand ShowDiskManagerCommand { get; }
         public ICommand ShowSecureEraseCommand { get; }
@@ -45,38 +44,23 @@ namespace DiskGuardian.ViewModels
 
         public MainViewModel()
         {
-            // Initialize ViewModels
-            DashboardVM = new DashboardViewModel();
-            DiskManagerVM = new DiskManagerViewModel();
-            SecureEraseVM = new SecureEraseViewModel();
-            NVMeCenterVM = new NVMeCenterViewModel();
-            SsdToolboxVM = new SsdToolboxViewModel();
-            SmartMonitorVM = new SmartMonitorViewModel();
-            BenchmarkLabVM = new BenchmarkLabViewModel();
-            PartitionManagerVM = new PartitionManagerViewModel();
-            CloneCenterVM = new CloneCenterViewModel();
-            WinpeBuilderVM = new WinpeBuilderViewModel();
-            ReportsVM = new ReportsViewModel();
-            LogsVM = new LogsViewModel();
-            SettingsVM = new SettingsViewModel();
+            // Only Dashboard is created eagerly — it's the startup screen
+            _dashboardVM = new DashboardViewModel();
+            _currentView = _dashboardVM;
 
-            // Set default view
-            _currentView = DashboardVM;
-
-            // Initialize Commands
-            ShowDashboardCommand = new RelayCommand(_ => CurrentView = DashboardVM);
-            ShowDiskManagerCommand = new RelayCommand(_ => CurrentView = DiskManagerVM);
-            ShowSecureEraseCommand = new RelayCommand(_ => CurrentView = SecureEraseVM);
-            ShowNVMeCenterCommand = new RelayCommand(_ => CurrentView = NVMeCenterVM);
-            ShowSsdToolboxCommand = new RelayCommand(_ => CurrentView = SsdToolboxVM);
-            ShowSmartMonitorCommand = new RelayCommand(_ => CurrentView = SmartMonitorVM);
-            ShowBenchmarkLabCommand = new RelayCommand(_ => CurrentView = BenchmarkLabVM);
-            ShowPartitionManagerCommand = new RelayCommand(_ => CurrentView = PartitionManagerVM);
-            ShowCloneCenterCommand = new RelayCommand(_ => CurrentView = CloneCenterVM);
-            ShowWinpeBuilderCommand = new RelayCommand(_ => CurrentView = WinpeBuilderVM);
-            ShowReportsCommand = new RelayCommand(_ => CurrentView = ReportsVM);
-            ShowLogsCommand = new RelayCommand(_ => CurrentView = LogsVM);
-            ShowSettingsCommand = new RelayCommand(_ => CurrentView = SettingsVM);
+            ShowDashboardCommand    = new RelayCommand(_ => CurrentView = _dashboardVM);
+            ShowDiskManagerCommand  = new RelayCommand(_ => CurrentView = (_diskManagerVM  ??= new DiskManagerViewModel()));
+            ShowSecureEraseCommand  = new RelayCommand(_ => CurrentView = (_secureEraseVM  ??= new SecureEraseViewModel()));
+            ShowNVMeCenterCommand   = new RelayCommand(_ => CurrentView = (_nvmeCenterVM   ??= new NVMeCenterViewModel()));
+            ShowSsdToolboxCommand   = new RelayCommand(_ => CurrentView = (_ssdToolboxVM   ??= new SsdToolboxViewModel()));
+            ShowSmartMonitorCommand = new RelayCommand(_ => CurrentView = (_smartMonitorVM ??= new SmartMonitorViewModel()));
+            ShowBenchmarkLabCommand = new RelayCommand(_ => CurrentView = (_benchmarkLabVM ??= new BenchmarkLabViewModel()));
+            ShowPartitionManagerCommand = new RelayCommand(_ => CurrentView = (_partitionManagerVM ??= new PartitionManagerViewModel()));
+            ShowCloneCenterCommand  = new RelayCommand(_ => CurrentView = (_cloneCenterVM  ??= new CloneCenterViewModel()));
+            ShowWinpeBuilderCommand = new RelayCommand(_ => CurrentView = (_winpeBuilderVM ??= new WinpeBuilderViewModel()));
+            ShowReportsCommand      = new RelayCommand(_ => CurrentView = (_reportsVM      ??= new ReportsViewModel()));
+            ShowLogsCommand         = new RelayCommand(_ => CurrentView = (_logsVM         ??= new LogsViewModel()));
+            ShowSettingsCommand     = new RelayCommand(_ => CurrentView = (_settingsVM     ??= new SettingsViewModel()));
         }
     }
 }

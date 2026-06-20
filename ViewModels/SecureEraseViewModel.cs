@@ -13,7 +13,6 @@ namespace DiskGuardian.ViewModels
 {
     public class SecureEraseViewModel : ViewModelBase
     {
-        private readonly DiskService _diskService;
         private readonly EraseService _eraseService;
         private List<DiskInfo> _disks = new();
         private DiskInfo? _selectedDisk;
@@ -154,16 +153,15 @@ namespace DiskGuardian.ViewModels
 
         public SecureEraseViewModel()
         {
-            _diskService = new DiskService();
             _eraseService = new EraseService();
             StartEraseCommand = new RelayCommand(_ => StartSecureWipe(), _ => IsEraseEnabled && !IsEraseRunning);
             CancelEraseCommand = new RelayCommand(_ => CancelErase(), _ => IsEraseRunning);
-            LoadData();
+            _ = LoadDataAsync();
         }
 
-        public void LoadData()
+        public async Task LoadDataAsync()
         {
-            Disks = _diskService.GetDisks();
+            Disks = await DiskCache.Instance.GetDisksAsync();
             SelectedDisk = Disks.FirstOrDefault();
         }
 
