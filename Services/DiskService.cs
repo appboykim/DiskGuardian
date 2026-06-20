@@ -82,8 +82,10 @@ namespace DiskGuardian.Services
 
             try
             {
-                string partitionQuery = $"ASSOCIATORS OF {{Win32_DiskDrive.DeviceID='\\\\\\\\.\\\\PHYSICALDRIVE{diskIndex}'}} WHERE AssocClass = Win32_DiskDriveToDiskPartition";
-                using var partitionSearcher = new ManagementObjectSearcher(partitionQuery);
+                // Use DiskIndex filter directly — ASSOCIATORS OF {Win32_DiskDrive} is unreliable
+                // on some systems due to WMI path escaping inconsistencies.
+                using var partitionSearcher = new ManagementObjectSearcher(
+                    $"SELECT * FROM Win32_DiskPartition WHERE DiskIndex = {diskIndex}");
 
                 foreach (ManagementObject partition in partitionSearcher.Get())
                 {
@@ -92,6 +94,7 @@ namespace DiskGuardian.Services
                     long partitionSize = TryReadInt64(partition["Size"]);
                     bool hasLogicalDisk = false;
 
+                    // Escape '#' and single-quotes for WQL string literal
                     string escapedPartitionId = partitionId.Replace("\\", "\\\\").Replace("'", "\\'");
                     string logicalQuery = $"ASSOCIATORS OF {{Win32_DiskPartition.DeviceID='{escapedPartitionId}'}} WHERE AssocClass = Win32_LogicalDiskToPartition";
                     using var logicalSearcher = new ManagementObjectSearcher(logicalQuery);
