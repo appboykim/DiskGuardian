@@ -38,18 +38,19 @@ namespace DiskGuardian.ViewModels
         public DiskInfo? SelectedDisk
         {
             get => _selectedDisk;
-            set 
-            { 
+            set
+            {
                 if (_selectedDisk != value)
                 {
-                    _selectedDisk = value; 
-                    OnPropertyChanged(); 
+                    _selectedDisk = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(CurrentPartitions));
                     OnPropertyChanged(nameof(Part1Width));
                     OnPropertyChanged(nameof(Part2Width));
                     OnPropertyChanged(nameof(Part3Width));
                     OnPropertyChanged(nameof(Part4Width));
                     OnPropertyChanged(nameof(UnallocatedWidth));
-                    
+
                     OnPropertyChanged(nameof(Part1Visibility));
                     OnPropertyChanged(nameof(Part2Visibility));
                     OnPropertyChanged(nameof(Part3Visibility));
@@ -67,6 +68,8 @@ namespace DiskGuardian.ViewModels
                 }
             }
         }
+
+        public List<PartitionInfo> CurrentPartitions => _selectedDisk?.Partitions ?? new List<PartitionInfo>();
 
         public PartitionInfo? SelectedPartition
         {
@@ -255,6 +258,7 @@ namespace DiskGuardian.ViewModels
         public ICommand ApplyShrinkCommand { get; }
         public ICommand ApplyExtendCommand { get; }
         public ICommand CloseResizePanelCommand { get; }
+        public ICommand SelectPartitionCommand { get; }
 
         public PartitionManagerViewModel()
         {
@@ -267,6 +271,10 @@ namespace DiskGuardian.ViewModels
             ApplyShrinkCommand = new RelayCommand(o => ApplyShrink(), o => CanFormatPartition && ResizeShrinkMb > 0 && !IsFormatting);
             ApplyExtendCommand = new RelayCommand(o => ApplyExtend(), o => CanFormatPartition && ResizeExtendMb > 0 && ResizeMaxExtendMb > 0 && !IsFormatting);
             CloseResizePanelCommand = new RelayCommand(o => { IsResizePanelVisible = false; });
+            SelectPartitionCommand = new RelayCommand(o =>
+            {
+                if (o is PartitionInfo p) SelectedPartition = p;
+            });
         }
 
         private async Task LoadDisksAsync()
@@ -287,6 +295,7 @@ namespace DiskGuardian.ViewModels
             {
                 SelectedDisk = Disks[0];
             }
+            OnPropertyChanged(nameof(CurrentPartitions));
         }
 
         private double GetPartitionWidth(int index)

@@ -13,8 +13,8 @@
         
         <!-- Title Header -->
         <StackPanel Grid.Row="0" Margin="0,0,0,15">
-            <TextBlock Text="Partition Manager" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
-            <TextBlock Text="Create, delete, format, and resize partition volumes while protecting operating system system integrity." FontSize="11.5" Foreground="{StaticResource TextBrushSecondary}" Margin="0,2,0,0"/>
+            <TextBlock Text="{DynamicResource PartitionManager_Title}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
+            <TextBlock Text="{DynamicResource PartitionManager_Subtitle}" FontSize="11.5" Foreground="{StaticResource TextBrushSecondary}" Margin="0,2,0,0"/>
         </StackPanel>
         
         <!-- Content Area -->
@@ -115,94 +115,86 @@
                             </Grid.ColumnDefinitions>
 
                             <!-- Partition 1 Block -->
-                            <Border Grid.Column="0" Visibility="{Binding Part1Visibility}" BorderThickness="1" CornerRadius="6" Margin="0,0,4,0" Padding="10">
+                            <Border Grid.Column="0" Visibility="{Binding Part1Visibility}" BorderThickness="1" CornerRadius="6" Margin="0,0,4,0" Padding="0"
+                                    Cursor="Hand">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
                                         <Setter Property="Background" Value="#1A212B"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SelectedPartition.Name}" Value="EFI">
-                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                <Setter Property="Background" Value="#1000D9FF"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding SelectedPartition.Name}" Value="C:">
-                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                <Setter Property="Background" Value="#1000D9FF"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding SelectedDisk.Partitions[0].Name}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
-                                    <TextBlock Text="{Binding SelectedDisk.Partitions[0].Label}" FontSize="9.5" Foreground="{StaticResource TextBrushSecondary}" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding SelectedDisk.Partitions[0].SizeBytesText}" FontSize="9" Foreground="{StaticResource TextBrushMuted}" FontFamily="{StaticResource MonoFont}" Margin="0,2,0,0"/>
+                                <Border.InputBindings>
+                                    <MouseBinding MouseAction="LeftClick"
+                                                  Command="{Binding SelectPartitionCommand}"
+                                                  CommandParameter="{Binding CurrentPartitions[0]}"/>
+                                </Border.InputBindings>
+                                <StackPanel VerticalAlignment="Center" Margin="10">
+                                    <TextBlock Text="{Binding CurrentPartitions[0].Name}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
+                                    <TextBlock Text="{Binding CurrentPartitions[0].Label}" FontSize="9.5" Foreground="{StaticResource TextBrushSecondary}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding CurrentPartitions[0].SizeBytesText}" FontSize="9" Foreground="{StaticResource TextBrushMuted}" FontFamily="{StaticResource MonoFont}" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
 
                             <!-- Partition 2 Block -->
-                            <Border Grid.Column="1" Visibility="{Binding Part2Visibility}" BorderThickness="1" CornerRadius="6" Margin="0,0,4,0" Padding="10">
+                            <Border Grid.Column="1" Visibility="{Binding Part2Visibility}" BorderThickness="1" CornerRadius="6" Margin="0,0,4,0" Padding="0"
+                                    Cursor="Hand">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
                                         <Setter Property="Background" Value="#1A212B"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SelectedPartition.Name}" Value="C:">
-                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                <Setter Property="Background" Value="#1000D9FF"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding SelectedPartition.Name}" Value="D:">
-                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                <Setter Property="Background" Value="#1000D9FF"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding SelectedDisk.Partitions[1].Name}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
-                                    <TextBlock Text="{Binding SelectedDisk.Partitions[1].Label}" FontSize="9.5" Foreground="{StaticResource TextBrushSecondary}" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding SelectedDisk.Partitions[1].SizeBytesText}" FontSize="9" Foreground="{StaticResource TextBrushMuted}" FontFamily="{StaticResource MonoFont}" Margin="0,2,0,0"/>
+                                <Border.InputBindings>
+                                    <MouseBinding MouseAction="LeftClick"
+                                                  Command="{Binding SelectPartitionCommand}"
+                                                  CommandParameter="{Binding CurrentPartitions[1]}"/>
+                                </Border.InputBindings>
+                                <StackPanel VerticalAlignment="Center" Margin="10">
+                                    <TextBlock Text="{Binding CurrentPartitions[1].Name}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
+                                    <TextBlock Text="{Binding CurrentPartitions[1].Label}" FontSize="9.5" Foreground="{StaticResource TextBrushSecondary}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding CurrentPartitions[1].SizeBytesText}" FontSize="9" Foreground="{StaticResource TextBrushMuted}" FontFamily="{StaticResource MonoFont}" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
 
                             <!-- Partition 3 Block -->
-                            <Border Grid.Column="2" Visibility="{Binding Part3Visibility}" BorderThickness="1" CornerRadius="6" Margin="0,0,4,0" Padding="10">
+                            <Border Grid.Column="2" Visibility="{Binding Part3Visibility}" BorderThickness="1" CornerRadius="6" Margin="0,0,4,0" Padding="0"
+                                    Cursor="Hand">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
                                         <Setter Property="Background" Value="#1A212B"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SelectedPartition.Name}" Value="E:">
-                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                <Setter Property="Background" Value="#1000D9FF"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding SelectedDisk.Partitions[2].Name}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
-                                    <TextBlock Text="{Binding SelectedDisk.Partitions[2].Label}" FontSize="9.5" Foreground="{StaticResource TextBrushSecondary}" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding SelectedDisk.Partitions[2].SizeBytesText}" FontSize="9" Foreground="{StaticResource TextBrushMuted}" FontFamily="{StaticResource MonoFont}" Margin="0,2,0,0"/>
+                                <Border.InputBindings>
+                                    <MouseBinding MouseAction="LeftClick"
+                                                  Command="{Binding SelectPartitionCommand}"
+                                                  CommandParameter="{Binding CurrentPartitions[2]}"/>
+                                </Border.InputBindings>
+                                <StackPanel VerticalAlignment="Center" Margin="10">
+                                    <TextBlock Text="{Binding CurrentPartitions[2].Name}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
+                                    <TextBlock Text="{Binding CurrentPartitions[2].Label}" FontSize="9.5" Foreground="{StaticResource TextBrushSecondary}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding CurrentPartitions[2].SizeBytesText}" FontSize="9" Foreground="{StaticResource TextBrushMuted}" FontFamily="{StaticResource MonoFont}" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
 
                             <!-- Partition 4 Block -->
-                            <Border Grid.Column="3" Visibility="{Binding Part4Visibility}" BorderThickness="1" CornerRadius="6" Margin="0,0,4,0" Padding="10">
+                            <Border Grid.Column="3" Visibility="{Binding Part4Visibility}" BorderThickness="1" CornerRadius="6" Margin="0,0,4,0" Padding="0"
+                                    Cursor="Hand">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
                                         <Setter Property="Background" Value="#1A212B"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SelectedPartition.Name}" Value="F:">
-                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                <Setter Property="Background" Value="#1000D9FF"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding SelectedDisk.Partitions[3].Name}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
-                                    <TextBlock Text="{Binding SelectedDisk.Partitions[3].Label}" FontSize="9.5" Foreground="{StaticResource TextBrushSecondary}" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding SelectedDisk.Partitions[3].SizeBytesText}" FontSize="9" Foreground="{StaticResource TextBrushMuted}" FontFamily="{StaticResource MonoFont}" Margin="0,2,0,0"/>
+                                <Border.InputBindings>
+                                    <MouseBinding MouseAction="LeftClick"
+                                                  Command="{Binding SelectPartitionCommand}"
+                                                  CommandParameter="{Binding CurrentPartitions[3]}"/>
+                                </Border.InputBindings>
+                                <StackPanel VerticalAlignment="Center" Margin="10">
+                                    <TextBlock Text="{Binding CurrentPartitions[3].Name}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
+                                    <TextBlock Text="{Binding CurrentPartitions[3].Label}" FontSize="9.5" Foreground="{StaticResource TextBrushSecondary}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding CurrentPartitions[3].SizeBytesText}" FontSize="9" Foreground="{StaticResource TextBrushMuted}" FontFamily="{StaticResource MonoFont}" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
 
@@ -321,7 +313,7 @@
 
                         <!-- Body list -->
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                            <ListBox ItemsSource="{Binding SelectedDisk.Partitions}" SelectedItem="{Binding SelectedPartition}" Background="Transparent" BorderThickness="0">
+                            <ListBox ItemsSource="{Binding CurrentPartitions}" SelectedItem="{Binding SelectedPartition}" Background="Transparent" BorderThickness="0">
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
                                         <Setter Property="Background" Value="Transparent"/>
