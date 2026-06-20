@@ -165,6 +165,37 @@ namespace DiskGuardian.ViewModels
             try
             {
                 await Task.Delay(1000, _cts.Token);
+
+                // Pre-check: verify Clear-Disk -Sanitize is available on this Windows version
+                SanitizeStatusText = "Checking PowerShell cmdlet availability...";
+                var checkProcess = new Process
+                {
+                    StartInfo = new ProcessStartInfo
+                    {
+                        FileName = "powershell.exe",
+                        Arguments = $"-NoProfile -ExecutionPolicy Bypass -Command \"Get-Command Clear-Disk -ErrorAction Stop | Out-Null; Get-Disk -Number {_targetNvmeDisk.Index} | Select-Object -ExpandProperty IsOffline\"",
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    }
+                };
+                checkProcess.Start();
+                string checkOut = await checkProcess.StandardOutput.ReadToEndAsync(_cts.Token);
+                string checkErr = await checkProcess.StandardError.ReadToEndAsync(_cts.Token);
+                await checkProcess.WaitForExitAsync(_cts.Token);
+                checkProcess.Dispose();
+
+                if (checkProcess.ExitCode != 0)
+                {
+                    throw new Exception($"Clear-Disk cmdlet is not available on this Windows version or the disk cannot be accessed. Detail: {checkErr.Trim()}");
+                }
+
+                if (checkOut.Trim().Equals("True", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new Exception($"Disk {_targetNvmeDisk.Index} is offline. Bring it online before sanitizing.");
+                }
+
                 _auditLogService.Append(
                     "WARNING",
                     "NVME CENTER",

@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Security.Principal;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -51,6 +52,14 @@ namespace DiskGuardian.Services
 
         public void ValidateDestructiveTarget(DiskInfo disk)
         {
+            // Administrator privilege check — diskpart silently fails without elevation
+            var identity = WindowsIdentity.GetCurrent();
+            var principal = new WindowsPrincipal(identity);
+            if (!principal.IsInRole(WindowsBuiltInRole.Administrator))
+            {
+                throw new InvalidOperationException("Operation blocked: Administrator privileges are required for destructive disk operations. Please restart the application as Administrator.");
+            }
+
             if (!disk.IsRealDevice)
             {
                 throw new InvalidOperationException("Operation blocked: the selected disk was not detected as a real physical device.");
@@ -165,9 +174,17 @@ namespace DiskGuardian.Services
                 }
 
                 await process.WaitForExitAsync(cancellationToken);
+                string diskpartOutput = outputBuilder.ToString();
                 if (process.ExitCode != 0)
                 {
-                    throw new Exception($"diskpart failed with exit code {process.ExitCode}. Output:\n{outputBuilder}");
+                    throw new Exception($"diskpart failed with exit code {process.ExitCode}. Output:\n{diskpartOutput}");
+                }
+
+                // diskpart can return exit code 0 even on partial failure — verify success string
+                if (!diskpartOutput.Contains("DiskPart succeeded", StringComparison.OrdinalIgnoreCase) &&
+                    !diskpartOutput.Contains("successfully", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new Exception($"diskpart reported exit code 0 but no success confirmation was found in output. Output:\n{diskpartOutput}");
                 }
 
                 // Finalize to 100%

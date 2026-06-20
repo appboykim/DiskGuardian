@@ -176,12 +176,28 @@ namespace DiskGuardian.ViewModels
                     "0x7001",
                     $"TRIM optimization started. Disk={_targetSsdDisk.Index}, Model={_targetSsdDisk.Model}, Volume={driveLetter}:.");
 
+                string defragPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "defrag.exe");
+                string trimFileName;
+                string trimArguments;
+
+                if (File.Exists(defragPath))
+                {
+                    trimFileName = defragPath;
+                    trimArguments = $"{driveLetter}: /O /V";
+                }
+                else
+                {
+                    // Fallback: PowerShell Optimize-Volume (available on all modern Windows editions)
+                    trimFileName = "powershell.exe";
+                    trimArguments = $"-NoProfile -ExecutionPolicy Bypass -Command \"Optimize-Volume -DriveLetter {driveLetter} -ReTrim -Verbose\"";
+                }
+
                 process = new Process
                 {
                     StartInfo = new ProcessStartInfo
                     {
-                        FileName = "defrag.exe",
-                        Arguments = $"{driveLetter}: /O /V",
+                        FileName = trimFileName,
+                        Arguments = trimArguments,
                         RedirectStandardOutput = true,
                         RedirectStandardError = true,
                         UseShellExecute = false,

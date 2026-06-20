@@ -392,9 +392,11 @@ namespace DiskGuardian.ViewModels
                 }
 
                 await process.WaitForExitAsync(token);
-                if (process.ExitCode > 7)
+                // robocopy exit codes: 0=no files copied, 1=OK, 2=extra files, 3=1+2, 4=mismatch only
+                // 8+ means at least one file failed to copy — unacceptable for a clone operation
+                if (process.ExitCode >= 8)
                 {
-                    throw new Exception($"robocopy failed with exit code {process.ExitCode}.");
+                    throw new Exception($"robocopy clone failed: one or more files could not be copied (exit code {process.ExitCode}). Check source/target permissions and available space.");
                 }
 
                 CloneProgress = 100;

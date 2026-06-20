@@ -43,6 +43,14 @@ namespace DiskGuardian.Services
                     var certificate = JsonSerializer.Deserialize<WipeCertificate>(json, JsonOptions);
                     if (certificate != null)
                     {
+                        // Verify signature to detect tampering
+                        string expectedSig = CreateSignature(certificate);
+                        if (!string.IsNullOrWhiteSpace(certificate.SignatureKey) &&
+                            !certificate.SignatureKey.Equals(expectedSig, StringComparison.Ordinal))
+                        {
+                            certificate.VerificationStatus = "SIGNATURE MISMATCH - certificate may have been tampered with";
+                        }
+
                         certificates.Add(certificate);
                     }
                 }
@@ -61,8 +69,8 @@ namespace DiskGuardian.Services
 
             var certificate = new WipeCertificate
             {
-                CertificateId = $"DG-CERT-{DateTime.Now:yyyyMMdd-HHmmss}-{disk.Index}",
-                SanitizedDate = DateTime.Now,
+                CertificateId = $"DG-CERT-{DateTime.UtcNow:yyyyMMdd-HHmmss}-{disk.Index}",
+                SanitizedDate = DateTime.UtcNow,
                 DriveModel = disk.Model,
                 DriveSerial = disk.SerialNumber,
                 CapacityText = disk.SizeBytesText,
@@ -85,7 +93,7 @@ namespace DiskGuardian.Services
         public string ExportDataset(string? outputPath = null)
         {
             Directory.CreateDirectory(_certificateDirectory);
-            outputPath ??= Path.Combine(_certificateDirectory, $"sanitization_dataset_{DateTime.Now:yyyyMMdd_HHmmss}.json");
+            outputPath ??= Path.Combine(_certificateDirectory, $"sanitization_dataset_{DateTime.UtcNow:yyyyMMdd_HHmmss}.json");
 
             string json = JsonSerializer.Serialize(ReadAll(), JsonOptions);
             File.WriteAllText(outputPath, json, Encoding.UTF8);
@@ -96,6 +104,10 @@ namespace DiskGuardian.Services
         {
             Directory.CreateDirectory(_certificateDirectory);
             outputPath ??= Path.Combine(_certificateDirectory, $"{certificate.CertificateId}.html");
+            // Verify signature before export
+            string expectedSig = CreateSignature(certificate);
+            bool isTampered = !string.IsNullOrWhiteSpace(certificate.SignatureKey) &&
+                              !certificate.SignatureKey.Equals(expectedSig, StringComparison.Ordinal);
 
             string html = $$"""
                 <!doctype html>
@@ -127,7 +139,7 @@ namespace DiskGuardian.Services
                       <tr><td>Device ID</td><td>{{Html(certificate.DeviceId)}}</td></tr>
                       <tr><td>Capacity</td><td>{{Html(certificate.CapacityText)}}</td></tr>
                       <tr><td>Erase Method</td><td>{{Html(certificate.EraseMethod)}}</td></tr>
-                      <tr><td>Verification Status</td><td>{{Html(certificate.VerificationStatus)}}</td></tr>
+                      <tr><td>Verification Status</td><td>{{Html(isTampered ? "⚠ SIGNATURE MISMATCH - certificate may have been tampered with" : certificate.VerificationStatus)}}</td></tr>
                       <tr><td>Operator</td><td>{{Html(certificate.OperatorName)}}</td></tr>
                     </table>
                     <div class="sig">SHA-256 Signature: {{Html(certificate.SignatureKey)}}</div>

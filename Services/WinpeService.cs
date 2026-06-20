@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -75,7 +76,18 @@ namespace DiskGuardian.Services
                 }
                 logCallback("Base WIM copied successfully.");
 
-                // 3. Mount WIM Image
+                // 3. Verify WIM index before mounting
+                logCallback("Verifying WIM image index availability...");
+                progress.Report(28);
+                var wimInfoResult = await RunCommandAsync("dism.exe", $"/Get-WimInfo /WimFile:\"{_wimCopyPath}\"", token);
+                logCallback(wimInfoResult.Output);
+                if (wimInfoResult.ExitCode != 0 || !wimInfoResult.Output.Contains("Index : 1"))
+                {
+                    logCallback("[Error] Source WIM does not contain a bootable image at Index 1. Please select a valid Windows PE or Windows installation WIM.");
+                    return false;
+                }
+
+                // 4. Mount WIM Image
                 logCallback("Mounting WIM image to temporary directory (this may take up to a minute)...");
                 progress.Report(30);
                 string dismMountArgs = $"/Mount-Image /ImageFile:\"{_wimCopyPath}\" /Index:1 /MountDir:\"{_mountPath}\"";
@@ -84,6 +96,8 @@ namespace DiskGuardian.Services
                 if (mountResult.ExitCode != 0)
                 {
                     logCallback("[Error] Failed to mount WIM image using DISM.");
+                    // Attempt cleanup of potentially stuck mount
+                    await RunCommandAsync("dism.exe", $"/Unmount-Image /MountDir:\"{_mountPath}\" /Discard", CancellationToken.None);
                     return false;
                 }
                 logCallback("WIM image mounted successfully.");
@@ -308,20 +322,17 @@ namespace DiskGuardian.Services
             }
         }
 
-        private string ExtractDriveLetter(string target)
+        private static string ExtractDriveLetter(string target)
         {
             if (string.IsNullOrEmpty(target)) return string.Empty;
-            int idx = target.IndexOf('(');
-            if (idx >= 0)
+
+            // Match patterns like "SanDisk (E:)" or "USB Drive E:" or bare "E:"
+            var match = Regex.Match(target, @"\b([A-Za-z]):\b");
+            if (match.Success)
             {
-                // Sandisk (E:) style format
-                int closeIdx = target.IndexOf(')', idx);
-                if (closeIdx > idx + 2)
-                {
-                    string inside = target.Substring(idx + 1, closeIdx - idx - 1);
-                    if (inside.Contains(":")) return inside.Replace(":", "").Trim();
-                }
+                return match.Groups[1].Value.ToUpperInvariant();
             }
+
             return string.Empty;
         }
 

@@ -114,14 +114,24 @@ namespace DiskGuardian.ViewModels
             get
             {
                 if (SelectedPartition == null) return false;
-                string name = SelectedPartition.Name.ToUpper();
-                string label = SelectedPartition.Label.ToUpper();
-                return SelectedPartition.IsSystemVolume ||
-                       SelectedPartition.IsBootPartition ||
-                       name.Contains("C:") ||
-                       name.Contains("EFI") ||
+
+                // Use WMI-detected flags as primary source (reliable on any boot drive letter)
+                if (SelectedPartition.IsSystemVolume || SelectedPartition.IsBootPartition)
+                    return true;
+
+                // Secondary: compare against actual system drive root (handles D:, E: boot configs)
+                string systemRoot = System.IO.Path.GetPathRoot(
+                    Environment.GetFolderPath(Environment.SpecialFolder.System))?.TrimEnd('\\') ?? "C:";
+                if (SelectedPartition.Name.Equals(systemRoot, StringComparison.OrdinalIgnoreCase))
+                    return true;
+
+                // Tertiary: label heuristics (EFI, WinRE, etc.)
+                string label = SelectedPartition.Label.ToUpperInvariant();
+                string name  = SelectedPartition.Name.ToUpperInvariant();
+                return name.Contains("EFI") ||
                        label.Contains("SYSTEM") ||
-                       label.Contains("OS") ||
+                       label.Contains("WINRE") ||
+                       label.Contains("RECOVERY") ||
                        label.Contains("WINDOWS");
             }
         }
@@ -207,7 +217,7 @@ namespace DiskGuardian.ViewModels
             return Math.Max(0.01, pct);
         }
 
-        private async Task<bool> RunDiskpartCommandAsync(string scriptContent)
+        private async Task<(bool Success, string Output)> RunDiskpartCommandAsync(string scriptContent)
         {
             string scratchPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "scratch", "partition");
             try
@@ -223,6 +233,7 @@ namespace DiskGuardian.ViewModels
                 string diskpartPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "diskpart.exe");
                 if (!File.Exists(diskpartPath)) diskpartPath = "diskpart.exe";
 
+                var output = new System.Text.StringBuilder();
                 var process = new Process
                 {
                     StartInfo = new ProcessStartInfo
@@ -236,13 +247,24 @@ namespace DiskGuardian.ViewModels
                     }
                 };
 
+                process.OutputDataReceived += (s, e) => { if (e.Data != null) output.AppendLine(e.Data); };
+                process.ErrorDataReceived  += (s, e) => { if (e.Data != null) output.AppendLine(e.Data); };
+
                 process.Start();
+                process.BeginOutputReadLine();
+                process.BeginErrorReadLine();
                 await process.WaitForExitAsync();
-                return process.ExitCode == 0;
+
+                string outStr = output.ToString();
+                bool exitOk = process.ExitCode == 0;
+                bool successConfirmed = outStr.Contains("DiskPart succeeded", StringComparison.OrdinalIgnoreCase) ||
+                                        outStr.Contains("successfully", StringComparison.OrdinalIgnoreCase);
+
+                return (exitOk && successConfirmed, outStr);
             }
-            catch
+            catch (Exception ex)
             {
-                return false;
+                return (false, ex.Message);
             }
         }
 
@@ -273,7 +295,7 @@ namespace DiskGuardian.ViewModels
                     await Task.Delay(250);
                 }
 
-                bool success = await formatTask;
+                var (success, formatOutput) = await formatTask;
                 if (success)
                 {
                     FormatProgress = 100;
@@ -287,7 +309,7 @@ namespace DiskGuardian.ViewModels
                 }
                 else
                 {
-                    throw new Exception("diskpart quick format operation returned failure exit code.");
+                    throw new Exception($"diskpart format failed. Output:\n{formatOutput}");
                 }
             }
             catch (Exception ex)
@@ -336,7 +358,7 @@ namespace DiskGuardian.ViewModels
                         await Task.Delay(200);
                     }
 
-                    bool success = await deleteTask;
+                    var (success, deleteOutput) = await deleteTask;
                     if (success)
                     {
                         FormatProgress = 100;
@@ -351,7 +373,7 @@ namespace DiskGuardian.ViewModels
                     }
                     else
                     {
-                        throw new Exception("diskpart delete volume script failed.");
+                        throw new Exception($"diskpart delete volume failed. Output:\n{deleteOutput}");
                     }
                 }
                 catch (Exception ex)
@@ -414,7 +436,7 @@ namespace DiskGuardian.ViewModels
                         await Task.Delay(300);
                     }
 
-                    bool success = await convertTask;
+                    var (success, convertOutput) = await convertTask;
                     if (success)
                     {
                         FormatProgress = 100;
@@ -429,7 +451,7 @@ namespace DiskGuardian.ViewModels
                     }
                     else
                     {
-                        throw new Exception("diskpart convert schema execution returned non-zero code.");
+                        throw new Exception($"diskpart convert failed. Output:\n{convertOutput}");
                     }
                 }
                 catch (Exception ex)

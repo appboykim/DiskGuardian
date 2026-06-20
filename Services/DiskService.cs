@@ -153,7 +153,14 @@ namespace DiskGuardian.Services
                     }
 
                     bool predictFailure = Convert.ToBoolean(status["PredictFailure"] ?? false);
-                    return predictFailure ? 20 : 100;
+                    if (predictFailure) return 10;
+
+                    // Compute a 0-100 score from SMART critical attributes
+                    var attrs = GetSmartAttributes(pnpDeviceId);
+                    int critical = attrs.Count(a => a.Status == "Critical");
+                    int warning  = attrs.Count(a => a.Status == "Warning");
+                    int score = 100 - (critical * 30) - (warning * 10);
+                    return Math.Max(0, Math.Min(100, score));
                 }
             }
             catch (Exception ex)
@@ -173,8 +180,22 @@ namespace DiskGuardian.Services
 
             if (temperature != null)
             {
-                string raw = new string(temperature.RawValue.TakeWhile(char.IsDigit).ToArray());
-                if (int.TryParse(raw, out int temp))
+                // RawValue may be decimal, hex (0x1e), or multi-token "30 45 C" — try each
+                string rawStr = temperature.RawValue.Trim();
+                int temp = 0;
+                bool parsed = false;
+
+                if (rawStr.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+                {
+                    parsed = int.TryParse(rawStr[2..], System.Globalization.NumberStyles.HexNumber, null, out temp);
+                }
+                else
+                {
+                    string firstToken = rawStr.Split(new[] { ' ', ',', '\t' }, StringSplitOptions.RemoveEmptyEntries)[0];
+                    parsed = int.TryParse(firstToken, out temp);
+                }
+
+                if (parsed && temp > 0 && temp < 128)
                 {
                     return temp;
                 }
@@ -200,8 +221,9 @@ namespace DiskGuardian.Services
 
                     byte[] vendorSpecific = (byte[])obj["VendorSpecific"];
                     byte[] thresholds = GetSmartThresholds(instanceName);
+                    bool hasThresholds = thresholds.Length > 0;
 
-                    for (int i = 2; i < vendorSpecific.Length - 12; i += 12)
+                    for (int i = 2; i + 11 < vendorSpecific.Length; i += 12)
                     {
                         int id = vendorSpecific[i];
                         if (id == 0)
@@ -215,11 +237,14 @@ namespace DiskGuardian.Services
 
                         for (int r = 0; r < 6; r++)
                         {
-                            rawValue |= ((long)vendorSpecific[i + 5 + r] << (r * 8));
+                            if (i + 5 + r < vendorSpecific.Length)
+                                rawValue |= ((long)vendorSpecific[i + 5 + r] << (r * 8));
                         }
 
-                        int threshold = thresholds.Length > i + 3 ? thresholds[i + 3] : 0;
-                        string status = threshold > 0 && current <= threshold ? "Critical" : "OK";
+                        int threshold = (hasThresholds && i + 3 < thresholds.Length) ? thresholds[i + 3] : 0;
+                        string status = !hasThresholds ? "Unavailable"
+                            : threshold > 0 && current <= threshold ? "Critical"
+                            : "OK";
 
                         attributes.Add(new SmartAttribute
                         {
@@ -300,8 +325,23 @@ namespace DiskGuardian.Services
             string cleanInstance = NormalizeDeviceId(instanceName);
             string cleanPnp = NormalizeDeviceId(pnpDeviceId);
 
-            return cleanInstance.Contains(cleanPnp, StringComparison.OrdinalIgnoreCase) ||
-                   cleanPnp.Contains(cleanInstance.Replace("_0", string.Empty), StringComparison.OrdinalIgnoreCase);
+            // Exact match first (most reliable)
+            if (cleanInstance.Equals(cleanPnp, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            // WMI InstanceName often appends "_0" suffix — strip and retry
+            string cleanInstanceNoSuffix = System.Text.RegularExpressions.Regex.Replace(cleanInstance, @"_\d+$", string.Empty);
+            string cleanPnpNoSuffix      = System.Text.RegularExpressions.Regex.Replace(cleanPnp,      @"_\d+$", string.Empty);
+
+            if (cleanInstanceNoSuffix.Equals(cleanPnpNoSuffix, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            // Last resort: one must fully contain the other (avoids partial collisions on RAID/USB adapters)
+            int lenThreshold = Math.Min(cleanInstance.Length, cleanPnp.Length);
+            if (lenThreshold < 8) return false; // IDs shorter than 8 chars are too ambiguous to substring-match
+
+            return cleanInstance.Contains(cleanPnpNoSuffix, StringComparison.OrdinalIgnoreCase) ||
+                   cleanPnp.Contains(cleanInstanceNoSuffix, StringComparison.OrdinalIgnoreCase);
         }
 
         private static string NormalizeDeviceId(string value)

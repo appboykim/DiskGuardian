@@ -55,7 +55,7 @@ namespace DiskGuardian.Services
                 {
                     entries.Add(new AuditLogEntry
                     {
-                        Timestamp = DateTime.Now,
+                        Timestamp = DateTime.UtcNow,
                         Level = "WARNING",
                         Source = "SYSTEM",
                         EventId = "0x10FF",
@@ -73,7 +73,7 @@ namespace DiskGuardian.Services
             Directory.CreateDirectory(_logDirectory);
             var entry = new AuditLogEntry
             {
-                Timestamp = DateTime.Now,
+                Timestamp = DateTime.UtcNow,
                 Level = level,
                 Source = source,
                 EventId = eventId,

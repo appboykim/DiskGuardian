@@ -294,12 +294,19 @@ namespace DiskGuardian.ViewModels
                     {
                         token.ThrowIfCancellationRequested();
                         long offset = (long)(rand.NextDouble() * (seqWriteTotal - 4096));
-                        fs.Seek(offset, SeekOrigin.Begin);
-                        await fs.WriteAsync(randomBuffer.AsMemory(0, randomBuffer.Length), token);
+                        try
+                        {
+                            fs.Seek(offset, SeekOrigin.Begin);
+                            await fs.WriteAsync(randomBuffer.AsMemory(0, randomBuffer.Length), token);
+                        }
+                        catch (IOException ioEx)
+                        {
+                            throw new IOException($"Random 4K write failed at offset {offset} — the volume may be read-only or have insufficient space. Detail: {ioEx.Message}", ioEx);
+                        }
 
                         double elapsedSec = stopwatch.Elapsed.TotalSeconds;
                         RanWriteSpeed = Math.Round(elapsedSec > 0 ? ((i + 1) * 4096 / 1024.0 / 1024.0) / elapsedSec : 0, 2);
-                        OverallProgress = 50 + (int)((i / (double)randomWritesCount) * 25);
+                        OverallProgress = 50 + (int)(((i + 1) / (double)randomWritesCount) * 25);
 
                         if (i % 25 == 0) await Task.Delay(20, token);
                     }
@@ -316,11 +323,20 @@ namespace DiskGuardian.ViewModels
                     {
                         token.ThrowIfCancellationRequested();
                         long offset = (long)(rand.NextDouble() * (seqWriteTotal - 4096));
-                        fs.Seek(offset, SeekOrigin.Begin);
-                        int bytesRead = await fs.ReadAsync(randomBuffer.AsMemory(0, randomBuffer.Length), token);
+                        int bytesRead;
+                        try
+                        {
+                            fs.Seek(offset, SeekOrigin.Begin);
+                            bytesRead = await fs.ReadAsync(randomBuffer.AsMemory(0, randomBuffer.Length), token);
+                        }
+                        catch (IOException ioEx)
+                        {
+                            throw new IOException($"Random 4K read failed at offset {offset}. Detail: {ioEx.Message}", ioEx);
+                        }
+
                         if (bytesRead != randomBuffer.Length)
                         {
-                            throw new IOException("Unable to complete a 4K random read from the benchmark file.");
+                            throw new IOException($"Random 4K read returned only {bytesRead} bytes at offset {offset} — file may be corrupted or truncated.");
                         }
 
                         double elapsedSec = stopwatch.Elapsed.TotalSeconds;
