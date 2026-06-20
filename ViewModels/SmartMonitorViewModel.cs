@@ -9,9 +9,9 @@ namespace DiskGuardian.ViewModels
 {
     public class SmartMonitorViewModel : ViewModelBase
     {
-        private ObservableCollection<DiskInfo> _disks;
-        private DiskInfo _selectedDisk;
-        private List<SmartAttribute> _smartAttributes;
+        private ObservableCollection<DiskInfo> _disks = new();
+        private DiskInfo? _selectedDisk;
+        private List<SmartAttribute> _smartAttributes = new();
 
         public ObservableCollection<DiskInfo> Disks
         {
@@ -23,7 +23,7 @@ namespace DiskGuardian.ViewModels
             }
         }
 
-        public DiskInfo SelectedDisk
+        public DiskInfo? SelectedDisk
         {
             get => _selectedDisk;
             set

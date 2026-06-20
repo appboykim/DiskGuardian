@@ -15,8 +15,8 @@ namespace DiskGuardian.ViewModels
     public class WinpeBuilderViewModel : ViewModelBase
     {
         private readonly WinpeService _winpeService;
-        private ObservableCollection<string> _usbDrives;
-        private string _selectedUsbDrive;
+        private ObservableCollection<string> _usbDrives = new();
+        private string? _selectedUsbDrive;
         private bool _isUsbMode = true;
         private bool _isIsoMode = false;
         
@@ -33,7 +33,7 @@ namespace DiskGuardian.ViewModels
         private string _statusText = "Ready to build WinPE media";
         private ObservableCollection<string> _logLines = new ObservableCollection<string>();
 
-        private CancellationTokenSource _cts;
+        private CancellationTokenSource? _cts;
 
         public ObservableCollection<string> UsbDrives
         {
@@ -41,7 +41,7 @@ namespace DiskGuardian.ViewModels
             set { _usbDrives = value; OnPropertyChanged(); }
         }
 
-        public string SelectedUsbDrive
+        public string? SelectedUsbDrive
         {
             get => _selectedUsbDrive;
             set { _selectedUsbDrive = value; OnPropertyChanged(); }
@@ -293,7 +293,7 @@ namespace DiskGuardian.ViewModels
 
             try
             {
-                string outputTarget = IsUsbMode ? SelectedUsbDrive : IsoOutputPath;
+                string outputTarget = IsUsbMode ? (SelectedUsbDrive ?? string.Empty) : IsoOutputPath;
 
                 bool success = await _winpeService.BuildWinpeAsync(
                     SourceWimPath,

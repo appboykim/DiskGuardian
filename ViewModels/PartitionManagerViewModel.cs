@@ -14,9 +14,9 @@ namespace DiskGuardian.ViewModels
     public class PartitionManagerViewModel : ViewModelBase
     {
         private readonly AuditLogService _auditLogService;
-        private ObservableCollection<DiskInfo> _disks;
-        private DiskInfo _selectedDisk;
-        private PartitionInfo _selectedPartition;
+        private ObservableCollection<DiskInfo> _disks = new();
+        private DiskInfo? _selectedDisk;
+        private PartitionInfo? _selectedPartition;
         
         private bool _isFormatting;
         private int _formatProgress;
@@ -35,7 +35,7 @@ namespace DiskGuardian.ViewModels
             set { _disks = value; OnPropertyChanged(); }
         }
 
-        public DiskInfo SelectedDisk
+        public DiskInfo? SelectedDisk
         {
             get => _selectedDisk;
             set 
@@ -68,7 +68,7 @@ namespace DiskGuardian.ViewModels
             }
         }
 
-        public PartitionInfo SelectedPartition
+        public PartitionInfo? SelectedPartition
         {
             get => _selectedPartition;
             set

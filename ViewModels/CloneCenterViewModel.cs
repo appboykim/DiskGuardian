@@ -13,24 +13,24 @@ namespace DiskGuardian.ViewModels
     public class CloneCenterViewModel : ViewModelBase
     {
         private readonly AuditLogService _auditLogService;
-        private ObservableCollection<DiskInfo> _disks;
-        private DiskInfo _selectedSourceDisk;
-        private DiskInfo _selectedTargetDisk;
-        
+        private ObservableCollection<DiskInfo> _disks = new();
+        private DiskInfo? _selectedSourceDisk;
+        private DiskInfo? _selectedTargetDisk;
+
         private int _cloneMode = 0; // 0: System Migration, 1: Sector-by-Sector, 2: Proportional Fit
         private bool _isCloning;
-        
+
         private int _cloneProgress;
         private string _statusText = "Ready to initialize cloning";
         private string _timeRemainingText = "--:--";
         private string _speedText = "0 MB/s";
         private string _bytesCopiedText = "0.0 GB / 0.0 GB";
-        
-        private string _warningText;
+
+        private string _warningText = string.Empty;
         private bool _isWarningVisible;
         private bool _confirmSafetyGuard;
 
-        private CancellationTokenSource _cts;
+        private CancellationTokenSource? _cts;
 
         public ObservableCollection<DiskInfo> Disks
         {
@@ -38,7 +38,7 @@ namespace DiskGuardian.ViewModels
             set { _disks = value; OnPropertyChanged(); }
         }
 
-        public DiskInfo SelectedSourceDisk
+        public DiskInfo? SelectedSourceDisk
         {
             get => _selectedSourceDisk;
             set
@@ -53,7 +53,7 @@ namespace DiskGuardian.ViewModels
             }
         }
 
-        public DiskInfo SelectedTargetDisk
+        public DiskInfo? SelectedTargetDisk
         {
             get => _selectedTargetDisk;
             set
@@ -268,8 +268,9 @@ namespace DiskGuardian.ViewModels
             StatusText = "Analyzing filesystem structures...";
             TimeRemainingText = "Calculating...";
             SpeedText = "0 MB/s";
-            BytesCopiedText = $"0.0 GB / {SelectedSourceDisk.UsedBytes / 1024.0 / 1024.0 / 1024.0:F1} GB";
-            ConfirmSafetyGuard = false; // Reset safety check
+            // CanStartClone already guarantees both are non-null before this method is called
+            BytesCopiedText = $"0.0 GB / {SelectedSourceDisk!.UsedBytes / 1024.0 / 1024.0 / 1024.0:F1} GB";
+            ConfirmSafetyGuard = false;
 
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
@@ -277,7 +278,7 @@ namespace DiskGuardian.ViewModels
             var eraseService = new EraseService();
             try
             {
-                eraseService.ValidateDestructiveTarget(SelectedTargetDisk);
+                eraseService.ValidateDestructiveTarget(SelectedTargetDisk!);
             }
             catch (Exception ex)
             {
@@ -299,7 +300,7 @@ namespace DiskGuardian.ViewModels
             }
 
             string dstLetter = string.Empty;
-            foreach (var p in SelectedTargetDisk.Partitions)
+            foreach (var p in SelectedTargetDisk!.Partitions)
             {
                 if (p.Name.Length >= 2 && p.Name[1] == ':')
                 {

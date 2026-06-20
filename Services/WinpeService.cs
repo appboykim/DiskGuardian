@@ -106,8 +106,8 @@ namespace DiskGuardian.Services
                 logCallback("Integrating DiskGuardian Pro binaries...");
                 progress.Report(50);
                 string sys32Path = Path.Combine(_mountPath, "Windows", "System32");
-                string currentExePath = Process.GetCurrentProcess().MainModule?.FileName;
-                
+                string? currentExePath = Process.GetCurrentProcess().MainModule?.FileName;
+
                 if (currentExePath != null && File.Exists(currentExePath))
                 {
                     string appTargetName = "DiskGuardian.exe";
@@ -116,7 +116,7 @@ namespace DiskGuardian.Services
                     logCallback($"Copied application executable to: {appTargetPath}");
 
                     // Copy dependencies if they exist
-                    string currentDir = Path.GetDirectoryName(currentExePath);
+                    string? currentDir = Path.GetDirectoryName(currentExePath);
                     if (currentDir != null)
                     {
                         foreach (string dllFile in Directory.GetFiles(currentDir, "*.dll"))
