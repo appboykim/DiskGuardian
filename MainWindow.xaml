@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:services="clr-namespace:DiskGuardian.Services"
         xmlns:viewModels="clr-namespace:DiskGuardian.ViewModels"
         xmlns:views="clr-namespace:DiskGuardian.Views"
         mc:Ignorable="d"
@@ -88,8 +89,8 @@
                     </Border>
                     <!-- Brand Names -->
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="ENTERPRISE PLATFORM" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextBrushMuted}"/>
-                        <TextBlock Text="DiskGuardian Pro" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
+                        <TextBlock Text="{Binding [App.BrandTag], Source={x:Static services:LocalizationService.Instance}}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextBrushMuted}"/>
+                        <TextBlock Text="{Binding [App.Title], Source={x:Static services:LocalizationService.Instance}}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrushPrimary}"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -100,64 +101,64 @@
                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="0" Margin="0,0,0,10">
                     <StackPanel Margin="0,0,10,0">
                         <!-- Group 1: Monitor & Manage -->
-                        <TextBlock Text="MONITOR &amp; DIAGNOSE" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextBrushMuted}" Margin="15,0,0,6"/>
+                        <TextBlock Text="{Binding [Nav.MonitorGroup], Source={x:Static services:LocalizationService.Instance}}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextBrushMuted}" Margin="15,0,0,6"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="Dashboard"
+                                     Content="{Binding [Nav.Dashboard], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowDashboardCommand}"
                                      IsChecked="True"
                                      Margin="0,0,0,4"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="Disk Manager"
+                                     Content="{Binding [Nav.DiskManager], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowDiskManagerCommand}"
                                      Margin="0,0,0,4"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="SMART Monitor"
+                                     Content="{Binding [Nav.SmartMonitor], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowSmartMonitorCommand}"
                                      Margin="0,0,0,4"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="Benchmark Lab"
+                                     Content="{Binding [Nav.BenchmarkLab], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowBenchmarkLabCommand}"
                                      Margin="0,0,0,15"/>
 
                         <!-- Group 2: Tools & Actions -->
-                        <TextBlock Text="TOOLS &amp; OPERATIONS" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextBrushMuted}" Margin="15,0,0,6"/>
+                        <TextBlock Text="{Binding [Nav.ToolsGroup], Source={x:Static services:LocalizationService.Instance}}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextBrushMuted}" Margin="15,0,0,6"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="Secure Erase Center"
+                                     Content="{Binding [Nav.SecureErase], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowSecureEraseCommand}"
                                      Margin="0,0,0,4"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="NVMe Center"
+                                     Content="{Binding [Nav.NvmeCenter], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowNVMeCenterCommand}"
                                      Margin="0,0,0,4"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="SSD Toolbox"
+                                     Content="{Binding [Nav.SsdToolbox], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowSsdToolboxCommand}"
                                      Margin="0,0,0,4"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="Partition Manager"
+                                     Content="{Binding [Nav.PartitionManager], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowPartitionManagerCommand}"
                                      Margin="0,0,0,4"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="Clone Center"
+                                     Content="{Binding [Nav.CloneCenter], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowCloneCenterCommand}"
                                      Margin="0,0,0,4"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="WinPE Builder"
+                                     Content="{Binding [Nav.WinpeBuilder], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowWinpeBuilderCommand}"
                                      Margin="0,0,0,15"/>
 
                         <!-- Group 3: System & Audit -->
-                        <TextBlock Text="SYSTEM &amp; REPORTS" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextBrushMuted}" Margin="15,0,0,6"/>
+                        <TextBlock Text="{Binding [Nav.SystemGroup], Source={x:Static services:LocalizationService.Instance}}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextBrushMuted}" Margin="15,0,0,6"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="Reports &amp; Certs"
+                                     Content="{Binding [Nav.Reports], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowReportsCommand}"
                                      Margin="0,0,0,4"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="Logs &amp; Audit"
+                                     Content="{Binding [Nav.Logs], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowLogsCommand}"
                                      Margin="0,0,0,4"/>
                         <RadioButton Style="{StaticResource MenuRadioButtonStyle}" 
-                                     Content="Settings"
+                                     Content="{Binding [Nav.Settings], Source={x:Static services:LocalizationService.Instance}}"
                                      Command="{Binding ShowSettingsCommand}"
                                      Margin="0,0,0,4"/>
                     </StackPanel>
@@ -176,8 +177,8 @@
             <Border Grid.Row="0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,0">
                 <Grid>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="DiskGuardian Professional Storage Suite" Style="{StaticResource TextHeader}"/>
-                        <TextBlock Text="Enterprise SSD/HDD sanitization &amp; diagnostic management tool" Style="{StaticResource TextSubtitle}" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding [App.HeaderTitle], Source={x:Static services:LocalizationService.Instance}}" Style="{StaticResource TextHeader}"/>
+                        <TextBlock Text="{Binding [App.HeaderSubtitle], Source={x:Static services:LocalizationService.Instance}}" Style="{StaticResource TextSubtitle}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -200,9 +201,9 @@
                 <!-- Left Status -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse Width="8" Height="8" Fill="{StaticResource SuccessBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="System Online" FontSize="11.5" Foreground="{StaticResource TextBrushSecondary}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding [App.StatusOnline], Source={x:Static services:LocalizationService.Instance}}" FontSize="11.5" Foreground="{StaticResource TextBrushSecondary}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                     <Border Width="1" Height="12" Background="{StaticResource BorderBrush}" Margin="15,0"/>
-                    <TextBlock Text="Privilege: Administrator" FontSize="11.5" Foreground="{StaticResource TextBrushSecondary}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding [App.PrivilegeAdmin], Source={x:Static services:LocalizationService.Instance}}" FontSize="11.5" Foreground="{StaticResource TextBrushSecondary}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <!-- Right Status -->
                 <TextBlock Grid.Column="1" Text="v1.0.0" FontSize="11" Foreground="{StaticResource TextBrushMuted}" VerticalAlignment="Center"/>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
@@ -31,6 +32,7 @@ namespace DiskGuardian.ViewModels
         {
             _settingsService = new SettingsService();
             LoadSettings();
+            LocalizationService.Instance.PropertyChanged += OnLocalizationChanged;
 
             SaveSettingsCommand = new RelayCommand(o => SaveSettings());
             CheckForUpdatesCommand = new RelayCommand(async o => await CheckForUpdatesAsync(), o => !IsCheckingUpdates);
@@ -129,19 +131,18 @@ namespace DiskGuardian.ViewModels
             set
             {
                 _selectedLanguage = Languages.Contains(value) ? value : "English (US)";
+                LocalizationService.Instance.SetLanguage(_selectedLanguage);
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(LicenseStatus));
+                OnPropertyChanged(nameof(LicenseExpiry));
             }
         }
 
-        public List<string> Languages { get; } = new()
-        {
-            "English (US)",
-            "한국어 (Korean)"
-        };
+        public IReadOnlyList<string> Languages => LocalizationService.Instance.SupportedLanguages;
 
         public string AppVersion => $"DiskGuardian {CurrentVersion}";
-        public string LicenseStatus => "Local installation";
-        public string LicenseExpiry => "Not enforced";
+        public string LicenseStatus => T("Settings.LocalInstallation");
+        public string LicenseExpiry => T("Settings.NotEnforced");
         public string LicenseHolder => Environment.UserName;
 
         public ICommand SaveSettingsCommand { get; }
@@ -177,8 +178,8 @@ namespace DiskGuardian.ViewModels
 
             _settingsService.Save(settings);
 
-            MessageBox.Show($"Global settings saved to:\n{_settingsService.SettingsPath}",
-                "Settings Saved", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show($"{T("Settings.SavedMessage")}\n{_settingsService.SettingsPath}",
+                T("Settings.SavedTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private async Task CheckForUpdatesAsync()
@@ -190,28 +191,28 @@ namespace DiskGuardian.ViewModels
                 if (manifest == null)
                 {
                     MessageBox.Show(
-                        $"No update manifest is configured.\nPlace a deployment manifest at:\n{_settingsService.UpdateManifestPath}",
-                        "Software Update", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        $"{T("Settings.NoManifest")}\n{T("Settings.PlaceManifest")}\n{_settingsService.UpdateManifestPath}",
+                        T("Settings.UpdateTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
                 if (!manifest.Channel.Equals(SelectedUpdateChannel, StringComparison.OrdinalIgnoreCase))
                 {
                     MessageBox.Show(
-                        $"Configured update manifest is for '{manifest.Channel}', but selected channel is '{SelectedUpdateChannel}'.",
-                        "Software Update", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        $"{T("Settings.ManifestChannelMismatch")}\n{manifest.Channel} != {SelectedUpdateChannel}",
+                        T("Settings.UpdateTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
                 string message = IsNewerVersion(manifest.Version, CurrentVersion)
-                    ? $"Update available: {manifest.Version}\nRelease date: {manifest.ReleaseDate}\nDownload: {manifest.DownloadUrl}\n\n{manifest.Notes}"
-                    : $"No newer release found in configured manifest.\nCurrent: {CurrentVersion}\nManifest: {manifest.Version}";
+                    ? $"{T("Settings.UpdateAvailable")} {manifest.Version}\n{T("Settings.ReleaseDate")} {manifest.ReleaseDate}\n{T("Settings.Download")} {manifest.DownloadUrl}\n\n{manifest.Notes}"
+                    : $"{T("Settings.NoNewerRelease")}\n{T("Settings.Current")} {CurrentVersion}\n{T("Settings.Manifest")} {manifest.Version}";
 
-                MessageBox.Show(message, "Software Update", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(message, T("Settings.UpdateTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Update check failed: {ex.Message}", "Software Update", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"{T("Settings.UpdateFailed")} {ex.Message}", T("Settings.UpdateTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -235,6 +236,17 @@ namespace DiskGuardian.ViewModels
             string normalized = version.Trim().TrimStart('v', 'V');
             int suffixIndex = normalized.IndexOfAny(new[] { '-', '+' });
             return suffixIndex >= 0 ? normalized[..suffixIndex] : normalized;
+        }
+
+        private static string T(string key) => LocalizationService.Instance.Translate(key);
+
+        private void OnLocalizationChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == "Item[]" || e.PropertyName == nameof(LocalizationService.Language))
+            {
+                OnPropertyChanged(nameof(LicenseStatus));
+                OnPropertyChanged(nameof(LicenseExpiry));
+            }
         }
     }
 }

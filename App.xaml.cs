@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using DiskGuardian.Services;
 
 namespace DiskGuardian
 {
@@ -25,6 +26,7 @@ namespace DiskGuardian
 
             try
             {
+                LocalizationService.Instance.Initialize(new SettingsService().Load());
                 base.OnStartup(e);
                 var mainWindow = new MainWindow();
                 mainWindow.Show();
