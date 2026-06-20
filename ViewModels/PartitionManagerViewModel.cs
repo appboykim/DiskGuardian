@@ -370,13 +370,19 @@ namespace DiskGuardian.ViewModels
         {
             if (SelectedPartition == null || IsSystemPartition) return;
 
+            string driveLetter = SelectedPartition.Name.Replace(":", "").Trim();
+            if (string.IsNullOrEmpty(driveLetter) || driveLetter.Length != 1)
+            {
+                StatusText = "Format blocked: partition has no drive letter (EFI/Recovery volumes cannot be formatted here).";
+                return;
+            }
+
             IsFormatting = true;
             FormatProgress = 0;
             StatusText = $"Formatting Volume {SelectedPartition.Name} ({SelectedPartition.FileSystem}) via diskpart...";
 
             try
             {
-                string driveLetter = SelectedPartition.Name.Replace(":", "").Trim();
                 string fsType = SelectedPartition.FileSystem.ToLower().Contains("fat32") ? "fat32" : "ntfs";
                 string script = $"select volume {driveLetter}\nformat fs={fsType} quick label=\"{SelectedPartition.Label}\"\n";
                 _auditLogService.Append(
@@ -434,13 +440,19 @@ namespace DiskGuardian.ViewModels
 
             if (result == MessageBoxResult.Yes)
             {
+                string driveLetter = SelectedPartition.Name.Replace(":", "").Trim();
+                if (string.IsNullOrEmpty(driveLetter) || driveLetter.Length != 1)
+                {
+                    StatusText = "Delete blocked: partition has no drive letter (EFI/Recovery volumes cannot be deleted here).";
+                    return;
+                }
+
                 IsFormatting = true;
                 FormatProgress = 0;
                 StatusText = $"Deleting partition volume {SelectedPartition.Name} via diskpart...";
 
                 try
                 {
-                    string driveLetter = SelectedPartition.Name.Replace(":", "").Trim();
                     string script = $"select volume {driveLetter}\ndelete volume\n";
                     _auditLogService.Append(
                         "WARNING",

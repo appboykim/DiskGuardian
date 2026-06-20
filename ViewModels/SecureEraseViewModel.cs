@@ -59,8 +59,7 @@ namespace DiskGuardian.ViewModels
         }
 
         public bool HasSelection => SelectedDisk != null;
-        public bool HasVerifiedEraseTarget => SelectedDisk is { IsRealDevice: true, IsSystemDisk: false } &&
-                                              SelectedDisk.Partitions.Count > 0;
+        public bool HasVerifiedEraseTarget => SelectedDisk is { IsRealDevice: true, IsSystemDisk: false };
 
         public int EraseMethod
         {

@@ -287,10 +287,11 @@ namespace DiskGuardian.ViewModels
             }
 
             // Extract drive letter structures for physical robocopy
+            // Include C: — system disk is already blocked by CanStartClone / ValidateDestructiveTarget
             string srcLetter = string.Empty;
             foreach (var p in SelectedSourceDisk.Partitions)
             {
-                if (p.Name.Contains(":") && !p.Name.Contains("C", StringComparison.OrdinalIgnoreCase))
+                if (p.Name.Length >= 2 && p.Name[1] == ':')
                 {
                     srcLetter = p.Name.Replace(":", "").Trim() + ":\\";
                     break;
@@ -300,7 +301,7 @@ namespace DiskGuardian.ViewModels
             string dstLetter = string.Empty;
             foreach (var p in SelectedTargetDisk.Partitions)
             {
-                if (p.Name.Contains(":") && !p.Name.Contains("C", StringComparison.OrdinalIgnoreCase))
+                if (p.Name.Length >= 2 && p.Name[1] == ':')
                 {
                     dstLetter = p.Name.Replace(":", "").Trim() + ":\\";
                     break;
@@ -309,7 +310,7 @@ namespace DiskGuardian.ViewModels
 
             if (string.IsNullOrEmpty(srcLetter) || string.IsNullOrEmpty(dstLetter))
             {
-                StatusText = "Clone blocked: source and target must both expose mounted non-system drive letters.";
+                StatusText = "Clone blocked: source and target must both have at least one mounted volume (drive letter).";
                 IsCloning = false;
                 return;
             }
