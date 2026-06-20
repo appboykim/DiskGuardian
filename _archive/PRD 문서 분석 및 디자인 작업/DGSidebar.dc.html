@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="width:260px; height:100%; background:#12171F; border-right:1px solid #1F2630; display:flex; flex-direction:column; box-sizing:border-box; font-family:'IBM Plex Sans',sans-serif;">
+  <nav style="flex:1; min-height:0; padding:14px 12px 10px; display:flex; flex-direction:column; gap:1px; overflow:hidden;">
+
+    <div style="font-size:10.5px; font-weight:600; letter-spacing:0.09em; color:#525B66; text-transform:uppercase; padding:6px 10px 7px;">개요</div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.dashboard }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.dashboard }};"></div>
+      <span style="display:flex; color:{{ ic.dashboard }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.dashboard }};">대시보드</span>
+    </div>
+
+    <div style="font-size:10.5px; font-weight:600; letter-spacing:0.09em; color:#525B66; text-transform:uppercase; padding:14px 10px 7px;">저장장치 관리</div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.disk }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.disk }};"></div>
+      <span style="display:flex; color:{{ ic.disk }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.disk }};">디스크 관리</span>
+    </div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.erase }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.erase }};"></div>
+      <span style="display:flex; color:{{ ic.erase }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9.3" y1="9" x2="14.7" y2="14.4"/><line x1="14.7" y1="9" x2="9.3" y2="14.4"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.erase }};">보안 삭제</span>
+      <span style="margin-left:auto; font-size:9px; font-weight:700; letter-spacing:0.04em; color:#FF8A8A; background:rgba(255,82,82,0.12); border:1px solid rgba(255,82,82,0.25); padding:2px 6px; border-radius:5px;">DANGER</span>
+    </div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.nvme }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.nvme }};"></div>
+      <span style="display:flex; color:{{ ic.nvme }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.nvme }};">NVMe 센터</span>
+    </div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.ssd }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.ssd }};"></div>
+      <span style="display:flex; color:{{ ic.ssd }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.ssd }};">SSD 도구함</span>
+    </div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.smart }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.smart }};"></div>
+      <span style="display:flex; color:{{ ic.smart }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.smart }};">SMART 모니터</span>
+    </div>
+
+    <div style="font-size:10.5px; font-weight:600; letter-spacing:0.09em; color:#525B66; text-transform:uppercase; padding:14px 10px 7px;">작업 도구</div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.bench }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.bench }};"></div>
+      <span style="display:flex; color:{{ ic.bench }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.bench }};">벤치마크 랩</span>
+    </div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.partition }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.partition }};"></div>
+      <span style="display:flex; color:{{ ic.partition }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="10" y1="3" x2="10" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.partition }};">파티션 관리</span>
+    </div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.clone }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.clone }};"></div>
+      <span style="display:flex; color:{{ ic.clone }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.clone }};">복제 센터</span>
+    </div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.winpe }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.winpe }};"></div>
+      <span style="display:flex; color:{{ ic.winpe }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.winpe }};">WinPE 빌더</span>
+    </div>
+
+    <div style="font-size:10.5px; font-weight:600; letter-spacing:0.09em; color:#525B66; text-transform:uppercase; padding:14px 10px 7px;">리포트 & 시스템</div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.reports }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.reports }};"></div>
+      <span style="display:flex; color:{{ ic.reports }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.reports }};">리포트 / 증명서</span>
+    </div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.logs }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.logs }};"></div>
+      <span style="display:flex; color:{{ ic.logs }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.logs }};">로그 / 감사</span>
+    </div>
+    <div style="position:relative; display:flex; align-items:center; gap:11px; height:36px; padding:0 11px; border-radius:8px; cursor:pointer; background:{{ bg.settings }};">
+      <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:{{ bar.settings }};"></div>
+      <span style="display:flex; color:{{ ic.settings }};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+      <span style="white-space:nowrap; font-size:13px; font-weight:500; color:{{ fg.settings }};">설정</span>
+    </div>
+  </nav>
+
+  <div style="padding:12px; border-top:1px solid #1F2630;">
+    <div style="background:#181F29; border:1px solid #232C38; border-radius:10px; padding:12px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:9px;">
+        <span style="font-size:11.5px; font-weight:600; color:#C9D3DE;">로컬 스토리지</span>
+        <span style="font-size:10.5px; font-weight:600; color:#00D9FF; font-family:'IBM Plex Mono',monospace;">52%</span>
+      </div>
+      <div style="height:6px; border-radius:4px; background:#0E1117; overflow:hidden; margin-bottom:8px;">
+        <div style="width:52%; height:100%; border-radius:4px; background:linear-gradient(90deg,#00D9FF,#0090C8);"></div>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:10.5px; color:#6E7681; font-family:'IBM Plex Mono',monospace;">4.21 / 8.00 TB</span>
+        <span style="font-size:10px; font-weight:600; color:#00C853;">정상</span>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; padding:10px 4px 2px;">
+      <span style="width:7px; height:7px; border-radius:50%; background:#00C853; box-shadow:0 0 8px #00C853;"></span>
+      <span style="font-size:11px; color:#8B949E;">Pro 라이선스</span>
+      <span style="margin-left:auto; font-size:10.5px; color:#525B66; font-family:'IBM Plex Mono',monospace;">활성</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:260,&quot;height&quot;:850},&quot;active&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dashboard&quot;,&quot;disk&quot;,&quot;erase&quot;,&quot;nvme&quot;,&quot;ssd&quot;,&quot;smart&quot;,&quot;bench&quot;,&quot;partition&quot;,&quot;clone&quot;,&quot;winpe&quot;,&quot;reports&quot;,&quot;logs&quot;,&quot;settings&quot;],&quot;default&quot;:&quot;dashboard&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active || 'dashboard';
+    const ids = ['dashboard','disk','erase','nvme','ssd','smart','bench','partition','clone','winpe','reports','logs','settings'];
+    const bg = {}, fg = {}, bar = {}, ic = {};
+    ids.forEach(id => {
+      const on = id === active;
+      bg[id] = on ? 'rgba(0,217,255,0.09)' : 'transparent';
+      fg[id] = on ? '#E9F1F8' : '#8B949E';
+      ic[id] = on ? '#00D9FF' : '#5B6571';
+      bar[id] = on ? '#00D9FF' : 'transparent';
+    });
+    return { bg, fg, bar, ic };
+  }
+}
+</script>
+</body>
+</html>
