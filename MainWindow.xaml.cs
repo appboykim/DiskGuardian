@@ -1,13 +1,8 @@
-using System.Text;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using System.ComponentModel;
+using System.Windows.Threading;
+using DiskGuardian.Services;
+using DiskGuardian.ViewModels;
 
 namespace DiskGuardian;
 
@@ -16,9 +11,37 @@ namespace DiskGuardian;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private readonly MainViewModel _viewModel;
+
     public MainWindow()
     {
         InitializeComponent();
-        DataContext = new ViewModels.MainViewModel();
+        _viewModel = new MainViewModel();
+        DataContext = _viewModel;
+
+        Loaded += (_, _) => ApplyLocalization();
+        LocalizationService.Instance.PropertyChanged += OnLocalizationChanged;
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+    }
+
+    private void OnLocalizationChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == "Item[]" || e.PropertyName == nameof(LocalizationService.Language))
+        {
+            ApplyLocalization();
+        }
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.CurrentView))
+        {
+            ApplyLocalization();
+        }
+    }
+
+    private void ApplyLocalization()
+    {
+        Dispatcher.BeginInvoke(() => LocalizationService.Instance.ApplyTo(this), DispatcherPriority.ContextIdle);
     }
 }
