@@ -39,14 +39,59 @@ namespace DiskGuardian.Core.Models
         public string FileSystem { get; set; } = "NTFS";
         public bool IsSystemVolume { get; set; }
         public bool IsBootPartition { get; set; }
+        public bool IsActive { get; set; }       // bootable flag
+        public string PartitionType { get; set; } = string.Empty; // GPT (EFI 시스템 파티션), GPT (데이터 파티션), etc.
         public string PartitionId { get; set; } = string.Empty;
         public string DiskIndex { get; set; } = string.Empty;
-        public string SizeBytesText => SizeBytes >= 1024.0 * 1024.0 * 1024.0 
-            ? $"{SizeBytes / (1024.0 * 1024.0 * 1024.0):F1} GB" 
-            : $"{SizeBytes / (1024.0 * 1024.0):F0} MB";
-        public string FreeBytesText => FreeBytes >= 1024.0 * 1024.0 * 1024.0
-            ? $"{FreeBytes / (1024.0 * 1024.0 * 1024.0):F1} GB"
-            : $"{FreeBytes / (1024.0 * 1024.0):F0} MB";
+
+        public long UsedBytes => System.Math.Max(0, SizeBytes - FreeBytes);
+
+        public string SizeBytesText => FormatBytes(SizeBytes);
+        public string FreeBytesText => FormatBytes(FreeBytes);
+        public string UsedBytesText => FormatBytes(UsedBytes);
+
+        public string StatusText
+        {
+            get
+            {
+                if (IsBootPartition && IsActive) return "활성 & 부팅";
+                if (IsBootPartition) return "부팅";
+                if (IsSystemVolume) return "시스템";
+                return "없음";
+            }
+        }
+
+        public string PartitionTypeDisplay
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(PartitionType)) return PartitionType;
+                if (IsBootPartition && FileSystem.Equals("FAT32", System.StringComparison.OrdinalIgnoreCase))
+                    return "GPT (EFI 시스템 파티션)";
+                if (IsSystemVolume) return "GPT (데이터 파티션)";
+                return "GPT (데이터 파티션)";
+            }
+        }
+
+        public string RowDotColor
+        {
+            get
+            {
+                if (IsBootPartition && FileSystem.Equals("FAT32", System.StringComparison.OrdinalIgnoreCase))
+                    return "#00C853"; // EFI — green
+                if (IsSystemVolume || IsBootPartition) return "#FF5252"; // system — red
+                return "#00D9FF"; // data — accent
+            }
+        }
+
+        private static string FormatBytes(long bytes)
+        {
+            if (bytes >= 1024L * 1024 * 1024 * 1024)
+                return $"{bytes / (1024.0 * 1024 * 1024 * 1024):F2} TB";
+            if (bytes >= 1024L * 1024 * 1024)
+                return $"{bytes / (1024.0 * 1024 * 1024):F2} GB";
+            return $"{bytes / (1024.0 * 1024):F0} MB";
+        }
     }
 
     public class SmartAttribute
