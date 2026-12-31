@@ -13,3 +13,6 @@
 
 # Project Temporary Workspace
 scratch/
+
+# DiskGuardian 빌드 결과
+/dist/
