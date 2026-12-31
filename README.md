@@ -32,7 +32,7 @@ Portable disk health check, speed test and erase tool for Windows and Windows PE
 - 매장명, 고객, 접수번호가 들어가는 보고서(HTML, TXT)
 - 못 읽은 값은 추정하지 않고 `N/A`로 표시
 
-사용 방법과 소거 방식별 한계는 **[사용 설명서](docs/사용설명서.md)**에 있습니다.
+사용 방법과 소거 방식별 한계는 [사용 설명서](docs/사용설명서.md)에 있습니다.
 
 ## 개인정보
 
