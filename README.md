@@ -1,6 +1,8 @@
 # DiskGuardian
 
-**한국어** | [English](README.en.md)
+**한국어** | [English](#english)
+
+Portable disk health check, speed test and erase tool for Windows and Windows PE. **[Read in English ↓](#english)**
 
 디스크 **상태 진단, 속도 측정, 소거**를 한 화면에서 하는 무설치 Windows 프로그램입니다. 컴퓨터 매장의 입고 검사와 폐기 전 소거용으로 만들었습니다.
 
@@ -52,3 +54,42 @@ Windows 내장 `csc.exe`로 빌드하므로 SDK가 필요 없습니다. 결과�
 누구나 무료로 사용할 수 있으며 상업적 재판매는 금지합니다. 소스는 공개되어 있지만 오픈소스 라이선스를 적용한 것은 아닙니다. 보증 없이 제공되며, 데이터 손실에 대한 책임은 사용자에게 있습니다.
 
 공식 블로그: https://blog.naver.com/pcpara
+
+---
+
+## English
+
+[한국어](#diskguardian) | **English**
+
+A portable Windows program for **disk health checks, speed tests and erasing**, made for computer shops.
+
+> **Beta.** Erasing has been tested only on simulated disks, **not yet on real disks or in Windows PE.** Erasing cannot be undone, so try it first on a disk you can afford to lose.
+
+> The interface and reports are in Korean only. The [user guide](docs/user-guide.en.md) translates the labels.
+
+### Download
+
+Get the files from [Releases](https://github.com/appboykim/DiskGuardian/releases/latest). There is nothing to install.
+
+| File | Runs on | Can erase |
+|---|---|---|
+| `DiskGuardian.exe` | Windows 10, 11 | Any disk Windows is not using |
+| `DiskGuardian-PE.exe` | Windows PE | Also disks with Windows installed |
+
+The files are not code-signed, so SmartScreen may warn you. Check them against the SHA-256 values in the release notes.
+
+### Features
+
+- Good, caution or bad verdict from SATA SMART values and the NVMe health log
+- Sequential and 4K read and write speed
+- NVMe Sanitize, ATA Secure Erase (WinPE only) and full overwrite
+- Serial number confirmation, a target re-check right before writing, and a sampled check afterwards
+- HTML and TXT reports. Values that cannot be read are shown as `N/A`
+
+The program sends nothing over the internet. Reports contain disk serial numbers and any customer details you type in.
+
+### Terms
+
+Free to use; commercial resale is not allowed. The source is public but not under an open-source license. Provided without warranty; you are responsible for any data loss.
+
+Official blog (Korean): https://blog.naver.com/pcpara
